@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proxi V4 - Girl Voice + Website Reader</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0f172a;color:#f8fafc;display:flex;flex-direction:column;align-items:center;padding:16px;padding-bottom:30px;text-align:center;min-height:100vh}
+h1{font-size:24px;margin-top:6px} p{font-size:13px;color:#94a3b8;margin-top:4px}
+.faceWrap{width:200px;height:200px;border-radius:50%;overflow:hidden;border:4px solid #FF6B00;margin:16px auto 6px;background:#1e293b;position:relative}
+.faceWrap img{width:100%;height:100%;object-fit:cover;display:block}
+.faceWrap.speaking{animation:bob .4s infinite alternate;border-color:#25D366}
+@keyframes bob{from{transform:scale(1)}to{transform:scale(1.04) translateY(-3px)}}
+.faceWrap.speaking img{animation:talk .25s infinite alternate}
+@keyframes talk{from{transform:scaleY(1)}to{transform:scaleY(1.06)}}
+.faceEmoji{font-size:110px;line-height:200px}
+.faceEmoji.speaking{animation:talk .25s infinite alternate;display:block}
+.status{background:#1e293b;padding:10px 14px;border-radius:20px;font-size:13px;font-weight:700;margin-top:8px;border:1px solid #FF6B00}
+.status.on{border-color:#25D366;color:#7CFF9A}
+select,button,input{padding:13px 16px;margin:8px 0;font-size:15px;border-radius:12px;border:none;cursor:pointer;width:100%;max-width:480px}
+button{font-weight:800}
+#micBtn{background:#3b82f6;color:#fff;font-size:18px;padding:18px}
+#micBtn.listening{background:#ef4444}
+.green{background:#25D366;color:#fff}.orange{background:#FF6B00;color:#fff}.red{background:#D92B2B;color:#fff}.blue{background:#007BFF;color:#fff}.pink{background:#EC4899;color:#fff}
+.box{background:#1e293b;padding:14px;border-radius:12px;width:100%;max-width:480px;margin-top:10px;min-height:60px;text-align:left;line-height:1.6;white-space:pre-wrap}
+.label{font-size:11px;color:#94a3b8;margin-bottom:4px}
+.row{display:flex;gap:8px;width:100%;max-width:480px}.row button{flex:1}
+.uploadLab{background:#1e293b;border:1px dashed #FF6B00;padding:12px;border-radius:12px;width:100%;max-width:480px;cursor:pointer;font-size:13px;font-weight:700}
+</style>
+</head>
+<body>
+<h1>🎙️ PROXI V4 - Girl Voice</h1>
+<p>Sahazad Boss ki Dost - Website bhi padh ke batayegi</p>
+
+<div class="faceWrap" id="faceWrap"><div class="faceEmoji" id="faceEmoji">👧</div><img id="faceImg" src="" style="display:none"></div>
+<div id="faceName" style="font-size:13px;color:#94a3b8">Default Face - Apni Photo Lagao</div>
+
+<label class="uploadLab">📸 PHOTO LAGAO - WO HI BOLEGI
+<input type="file" id="faceIn" accept="image/*" style="display:none" onchange="setFace(event)">
+</label>
+<button onclick="resetFace()" style="background:#334155;color:#fff">🔄 DEFAULT FACE WAPAS LAO</button>
+
+<div class="status" id="statusBox">🔒 SO RAHI HAI - Bolo: Hey Proxi</div>
+
+<select id="langSelect"><option value="hi-IN">Hindi / Hinglish</option><option value="en-IN">English - India</option><option value="en-US">English - US</option></select>
+<select id="voiceSelect"><option value="">💁‍♀️ Girl Voice - Auto (Best Wala)</option></select>
+<button onclick="testGirlVoice()" class="pink">💁‍♀️ GIRL VOICE CHECK KARO</button>
+
+<input id="webIn" placeholder="Website Link dalo - Jaise: https://example.com ya wikipedia.org">
+<button onclick="readWebsite()" class="blue">🌐 WEBSITE PADH KE BATAO</button>
+<p style="font-size:11px">Ya Bolo: "Website padho - bbc.com" - Proxi padh ke batayegi</p>
+
+<button id="micBtn" onclick="startProxi()">▶️ PROXI KO JAGAO - MIC ON KARO</button>
+<div class="row"><button onclick="askNews()" class="blue">📰 NEWS</button><button onclick="askWeather()" class="green">🌦️ MAUSAM</button></div>
+<button onclick="stopProxi()" class="red">⏹️ BAND KARO</button>
+
+<div class="box"><div class="label">Tum bole:</div><div id="userText">Waiting... Bolo - Hey Proxi</div></div>
+<div class="box"><div class="label">Proxi boli:</div><div id="botText">...</div></div>
+
+<script>
+let rec=null, listening=false, awake=false, wantStop=false;
+let faceWrap=document.getElementById('faceWrap'), faceImg=document.getElementById('faceImg'), faceEmoji=document.getElementById('faceEmoji');
+let girlVoices=[];
+function loadVoices(){
+let all=speechSynthesis.getVoices();
+girlVoices=all.filter(v=>/female|zira|samantha|google.*hi|hindi|neerja|kalpana|swara|veena|ananya|aditi|female|woman|girl/i.test(v.name+' '+v.lang) || (v.lang.includes('hi')||v.lang.includes('en-IN')));
+if(!girlVoices.length) girlVoices=all.filter(v=>v.lang.includes('IN')||v.lang.includes('hi'));
+let sel=document.getElementById('voiceSelect');
+sel.innerHTML='<option value="">💁‍♀️ Girl Voice - Auto (Best Wala)</option>'+girlVoices.map((v,i)=>'<option value="'+i+'">💁‍♀️ '+v.name+' - '+v.lang+'</option>').join('');
+}
+speechSynthesis.onvoiceschanged=loadVoices; loadVoices();
+function getGirlVoice(){
+let sel=document.getElementById('voiceSelect').value;
+if(sel!=='' && girlVoices[sel]) return girlVoices[sel];
+let all=speechSynthesis.getVoices();
+let pref=all.find(v=>/female|zira|samantha|google हिन्दी|hindi.*female/i.test(v.name)) || all.find(v=>v.lang==='hi-IN') || all.find(v=>v.lang==='en-IN') || all[0];
+return pref;
+}
+function setStatus(t,on){let b=document.getElementById('statusBox');b.innerHTML=t;b.className='status'+(on?' on':'');}
+function setFace(e){let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=()=>{faceImg.src=r.result; faceImg.style.display='block'; faceEmoji.style.display='none'; document.getElementById('faceName').innerText='Tumhari Photo Lag Gayi - Ab Yehi Bolegi'; localStorage.setItem('proxi_face',r.result);}; r.readAsDataURL(f);}
+function resetFace(){faceImg.src=''; faceImg.style.display='none'; faceEmoji.style.display='block'; document.getElementById('faceName').innerText='Default Face - Apni Photo Lagao'; localStorage.removeItem('proxi_face');}
+let savedFace=localStorage.getItem('proxi_face');
+if(savedFace){faceImg.src=savedFace; faceImg.style.display='block'; faceEmoji.style.display='none'; document.getElementById('faceName').innerText='Tumhari Photo Lag Gayi - Ab Yehi Bolegi';}
+function startTalking(){faceWrap.classList.add('speaking'); faceEmoji.classList.add('speaking');}
+function stopTalking(){faceWrap.classList.remove('speaking'); faceEmoji.classList.remove('speaking');}
+function speak(t){
+speechSynthesis.cancel();
+let u=new SpeechSynthesisUtterance(t);
+u.lang=document.getElementById('langSelect').value||'hi-IN'; u.rate=0.95; u.pitch=1.2;
+let gv=getGirlVoice(); if(gv) u.voice=gv;
+u.onstart=startTalking; u.onend=stopTalking; u.onerror=stopTalking;
+document.getElementById('botText').innerText=t;
+speechSynthesis.speak(u);
+}
+function testGirlVoice(){speak('Hello Sahazad Boss, main Proxi bol rahi hu, girl voice me. Kaisi lagi meri awaz? Ab bolo Hey Proxi.');}
+function cleanText(html){
+let d=document.createElement('div'); d.innerHTML=html;
+d.querySelectorAll('script,style,nav,header,footer,iframe').forEach(e=>e.remove());
+let txt=(d.innerText||'').replace(/\s+/g,' ').trim();
+return txt;
+}
+async function readWebsite(){
+let url=document.getElementById('webIn').value.trim();
+if(!url) return speak('Pehle koi website ka link dalo Boss, jaise bbc.com');
+if(!url.startsWith('http')) url='https://'+url;
+document.getElementById('userText').innerText='Website padho: '+url;
+speak('Ruko Boss, '+url+' ko padh ke la rahi hu.');
+try{
+let r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(url));
+let html=await r.text();
+let txt=cleanText(html).slice(0,1200);
+if(!txt) throw new Error('empty');
+let short=txt.slice(0,600);
+document.getElementById('botText').innerText='Website se mili jankari:\n'+short;
+speak('Website me ye likha hai Boss. '+short.slice(0,450));
+}catch(e){
+speak('Ye website nahi khul rahi Boss, koi aur link try karo, jaise wikipedia.org. Kuch websites padhna block karti hai.');
+}
+}
+async function getWiki(q){
+try{let r=await fetch('https://hi.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(q)); if(!r.ok) r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(q)); let j=await r.json(); return j.extract||'';}catch(e){return '';}
+}
+async function getNews(){
+try{let r=await fetch('https://api.rss2json.com/v1/api.json?rss_url=https://news.google.com/rss?hl=hi&gl=IN&ceid=IN:hi'); let j=await r.json(); return (j.items||[]).slice(0,3).map((x,i)=>(i+1)+'. '+x.title).join(' ');}catch(e){return 'Internet se news nahi mili Boss.';}
+}
+async function doWork(txt){
+let low=txt.toLowerCase();
+if(low.includes('band')||low.includes('so jao')||low.includes('chup')||low.includes('stop')){awake=false; setStatus('🔒 SO RAHI HAI - Bolo: Hey Proxi',false); speak('Ok Boss, so rahi hu. Jagane ke liye bolo Hey Proxi.'); return;}
+if(low.includes('news')||low.includes('khabar')){speak('Ruko Boss, aaj ki khabar la rahi hu.'); let n=await getNews(); speak('Ye rahi aaj ki 3 badi khabre. '+n); return;}
+if(low.includes('mausam')||low.includes('weather')){speak('Nagpur me aaj mausam thanda hai Boss, chai peene ka ekdum mast mausam hai.'); return;}
+if(low.includes('website')||low.includes('link')||low.includes('.com')||low.includes('.org')||low.includes('www')){
+let m=txt.match(/(?:https?:\/\/)?(?:www\.)?[a-z0-9-]+\.[a-z]{2,}(?:\/\S*)?/i);
+let url=m?m[0]:'';
+if(url){document.getElementById('webIn').value=url; readWebsite(); return;}
+else{speak('Website ka naam bolo Boss, jaise website padho bbc.com'); return;}
+}
+if(low.includes('bore')){speak('Bore mat ho Boss, chalo ek chai peete hai, main hu na.'); return;}
+if(low.includes('kaun ho')){speak('Main Proxi hu Boss, tumhari dost, sirf tumhare liye bani hu.'); return;}
+let q=txt.replace(/kya hai|kya h|batao|ke bare me|kaun hai|what is|tell me about/gi,'').trim();
+speak('Ruko Boss, '+txt+' ke baare me internet se la rahi hu.');
+let info=await getWiki(q||txt);
+if(info){speak(info.slice(0,450));} else {speak('Ye jankari nahi mili Boss, thoda alag tarike se bolo, jaise Taj Mahal kya hai.');}
+}
+function onHeard(txt){
+document.getElementById('userText').innerText=txt;
+let low=txt.toLowerCase();
+if(!awake){
+if(low.includes('hey')||low.includes('hay')||low.includes('proxi')||low.includes('proxy')||low.includes('proksi')){
+awake=true; setStatus('✅ JAAG GAYI - Bolo Boss, kya chahiye?',true); speak('Haan Sahazad Boss, jaag gayi. Bolo kya chahiye, news sunau, website padhu ya koi jankari du?'); return;
+}else{speak('Ruko, tum kaun ho? Pehle bolo Hey Proxi, tabhi baat karungi. Sahazad Boss ko bulao.'); return;}
+}
+doWork(txt);
+}
+function startProxi(){
+if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)){alert('Ye Mic wala Chrome me hi chalega Boss. Chrome me kholo.'); return;}
+wantStop=false; listening=true;
+document.getElementById('micBtn').innerText='Listening... Bolo Hey Proxi'; document.getElementById('micBtn').classList.add('listening');
+setStatus('👂 SUN RAHI HU - Bolo: Hey Proxi',false);
+speak('Proxi jaag gayi, bolo Hey Proxi.');
+startOne();
+}
+function startOne(){
+if(wantStop) return;
+let R=window.SpeechRecognition||window.webkitSpeechRecognition;
+rec=new R(); rec.lang=document.getElementById('langSelect').value||'hi-IN'; rec.continuous=false; rec.interimResults=false;
+rec.onresult=(e)=>{onHeard(e.results[0][0].transcript);};
+rec.onerror=(e)=>{if(e.error==='not-allowed') alert('Chrome me Mic Allow karo Boss');};
+rec.onend=()=>{if(listening && !wantStop) setTimeout(startOne,300);};
+try{rec.start();}catch(e){}
+}
+function stopProxi(){wantStop=true; listening=false; awake=false; if(rec) try{rec.stop();}catch(e){} document.getElementById('micBtn').innerText='▶️ PROXI KO JAGAO - MIC ON KARO'; document.getElementById('micBtn').classList.remove('listening'); setStatus('⏹️ BAND HAI',false); speechSynthesis.cancel(); stopTalking();}
+async function askNews(){if(!awake){speak('Pehle bolo Hey Proxi.'); return;} doWork('news batao');}
+async function askWeather(){if(!awake){speak('Pehle bolo Hey Proxi.'); return;} doWork('mausam batao');}
+</script>
+</body>
+</html>
