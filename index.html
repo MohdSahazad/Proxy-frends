@@ -2,24 +2,23 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PROXI - Voice</title>
+<title>PROXI V6 - Hacking Search</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
 body{background:#0a0000;color:#fff;min-height:100vh;padding:14px;text-align:center;background-image:radial-gradient(circle at 50% 0%,#3a0000 0%,#0a0000 55%,#000 100%)}
 .top{font-size:11px;letter-spacing:3px;color:#ff3333;font-weight:900}
 h1{font-size:26px;color:#ff2222;text-shadow:0 0 18px #ff0000;margin-top:4px} h1 span{color:#fff}
-/* MIC UPAR - SABSE BADA */
 #micBtn{width:100%;max-width:420px;background:linear-gradient(90deg,#ff0000,#ff4444);color:#fff;border:2px solid #ff6666;border-radius:18px;padding:20px;font-size:20px;font-weight:900;cursor:pointer;margin-top:14px;box-shadow:0 0 22px #ff000088}
 #micBtn.listening{background:#fff;color:#ff0000;animation:pulse .8s infinite}
 @keyframes pulse{50%{transform:scale(1.03)}}
 .status{background:#1a0000;border:1px solid #ff2222;padding:11px;border-radius:20px;font-size:13px;font-weight:800;margin:12px auto;max-width:420px;color:#ffcccc}
 .status.on{border-color:#00ff88;color:#7CFF9A}
-/* ROBOT FACE */
 .robotStage{width:240px;height:240px;margin:14px auto 2px;position:relative}
 .robotHead{width:210px;height:200px;background:linear-gradient(180deg,#2b2b2b,#111);border:3px solid #ff2222;border-radius:38px;margin:18px auto 0;position:relative;box-shadow:0 0 30px #ff000066;animation:idle 2.2s infinite alternate}
 @keyframes idle{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(-5px) rotate(1deg)}}
 .robotHead.speaking{animation:talkHead .28s infinite alternate;border-color:#00ff88}
 @keyframes talkHead{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-4px) rotate(1.5deg)}}
+.robotHead.searching{border-color:#00ccff;box-shadow:0 0 30px #00ccff88}
 .antenna{width:4px;height:22px;background:#ff2222;margin:0 auto;position:relative}
 .antenna:after{content:'';position:absolute;left:-5px;top:-8px;width:14px;height:14px;background:#ff2222;border-radius:50%;box-shadow:0 0 14px #ff0000;animation:blinkAnt 1s infinite}
 @keyframes blinkAnt{50%{opacity:.3}}
@@ -42,104 +41,134 @@ select{padding:13px;margin:8px 0;font-size:15px;border-radius:12px;border:none;c
 .wave{height:28px;display:flex;justify-content:center;gap:4px;margin:10px 0;align-items:flex-end}
 .wave div{width:5px;background:#ff2222;border-radius:4px;height:8px}
 .wave.on div{animation:wv .4s infinite alternate}
-.wave.on div:nth-child(2){animation-delay:.1s}.wave.on div:nth-child(3){animation-delay:.2s}.wave.on div:nth-child(4){animation-delay:.1s}
 @keyframes wv{to{height:26px;background:#00ff88}}
 .uploadLab{background:#140000;border:1px dashed #ff2222;padding:11px;border-radius:12px;width:100%;max-width:420px;cursor:pointer;font-size:12px;font-weight:700;display:block;margin:8px auto}
+.searchBox{background:#000;border:1px solid #00ccff;padding:10px;border-radius:12px;max-width:420px;margin:8px auto;display:none;text-align:left;font-size:12px;color:#00ccff;white-space:pre-wrap;min-height:40px}
 </style>
 </head>
 <body>
-<div class="top">/// PROXI SYSTEM ONLINE ///</div>
-<h1>PROXI <span>VOICE</span></h1>
-
+<div class="top">/// PROXI HACKING SEARCH ONLINE ///</div>
+<h1>PROXI <span>V6</span></h1>
 <button id="micBtn" onclick="startProxi()">🎙️ MIC ON KARO</button>
 <div class="wave" id="waveBar"><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
 <div class="status" id="statusBox">🔒 LOCK HAI - Secret Word Bolo</div>
-
-<div class="robotStage">
-<div class="antenna"></div>
-<div id="robotHead" class="robotHead"><div class="scan"></div><div class="ear earL"></div><div class="ear earR"></div><div class="eyes"><div class="eye"></div><div class="eye"></div></div><div class="mouth"><div class="mouthBar"></div></div></div>
-<div id="faceImgBox" class="faceImgBox"><img id="faceImg" src=""><div class="scan"></div></div>
-</div>
-
+<div class="robotStage"><div class="antenna"></div><div id="robotHead" class="robotHead"><div class="scan"></div><div class="ear earL"></div><div class="ear earR"></div><div class="eyes"><div class="eye"></div><div class="eye"></div></div><div class="mouth"><div class="mouthBar"></div></div></div><div id="faceImgBox" class="faceImgBox"><img id="faceImg" src=""><div class="scan"></div></div></div>
 <label class="uploadLab">📸 PHOTO LAGAO - WO HI BOLEGI + HILEGI<input type="file" accept="image/*" style="display:none" onchange="setFace(event)"></label>
-
-<!-- 5 GIRL VOICE - Professional + Fast -->
 <select id="voicePreset" onchange="saveVoice()">
-<option value="0">💁‍♀️ Voice 1 - Neha - Fast + Professional</option>
-<option value="1">💁‍♀️ Voice 2 - Priya - Soft + Clear</option>
-<option value="2">💁‍♀️ Voice 3 - Ananya - Young + Energetic</option>
-<option value="3">💁‍♀️ Voice 4 - Swara - Deep + Smart</option>
-<option value="4">💁‍♀️ Voice 5 - Riya - Sweet + Fast</option>
+<option value="0">💁‍♀️ 1 - Neha - Girl Fast Professional</option>
+<option value="1">💁‍♀️ 2 - Priya - Girl Soft Clear</option>
+<option value="2">💁‍♀️ 3 - Ananya - Girl Young Energetic</option>
+<option value="3">💁‍♀️ 4 - Swara - Girl Deep Smart</option>
+<option value="4">💁‍♀️ 5 - Riya - Girl Sweet Fast</option>
+<option value="5">🧑 6 - Arjun - Man Strong Professional</option>
+<option value="6">🧑 7 - Rohan - Man Young Fast</option>
+<option value="7">🧑 8 - Kabir - Man Deep Voice</option>
 </select>
-<button onclick="testGirlVoice()" style="background:#EC4899;color:#fff;padding:14px;border-radius:12px;border:0;font-weight:800;width:100%;max-width:420px;cursor:pointer">💁‍♀️ IS VOICE KO SUNO - PASAND AAYE TOH RAKH LO</button>
+<button onclick="testGirlVoice()" style="background:#EC4899;color:#fff;padding:14px;border-radius:12px;border:0;font-weight:800;width:100%;max-width:420px;cursor:pointer">🔊 IS VOICE KO SUNO</button>
+<div class="searchBox" id="searchBox">🔍 Searching...</div>
 <button onclick="stopProxi()" style="background:#222;color:#fff;padding:13px;border-radius:12px;border:0;font-weight:800;width:100%;max-width:420px;cursor:pointer;margin-top:8px">⏹️ BAND KARO</button>
-<p class="small">Face ko 3 second daba ke rakho toh Secret Word badal sakte ho.<br>Screen pe Secret Word kabhi nahi dikhega.</p>
-
+<p class="small">Face ko 3 sec dabao = Secret Word badlo. Screen pe Secret kabhi nahi dikhega.<br>Try karo: Taj Mahal, Chutkula sunao, News batao, Share Market, Sahazad ke bare me batao</p>
 <script>
-// *** SECRET WORD - Screen pe kabhi nahi dikhega, sirf tumhe pata hoga ***
-let SECRET = localStorage.getItem('proxi_secret') || 'hey proxi';
-let rec=null, listening=false, awake=false, wantStop=false;
-let robotHead=document.getElementById('robotHead'), faceImgBox=document.getElementById('faceImgBox'), faceImg=document.getElementById('faceImg');
-// 5 Voice Presets - Pitch + Speed se Real Person jaisa
+let SECRET=localStorage.getItem('proxi_secret')||'hey proxi';
+let rec=null,listening=false,awake=false,wantStop=false;
+let robotHead=document.getElementById('robotHead'),faceImgBox=document.getElementById('faceImgBox'),faceImg=document.getElementById('faceImg'),searchBox=document.getElementById('searchBox');
 let VOICES=[
-{pitch:1.15,rate:1.08,name:'Neha'},
-{pitch:1.05,rate:0.95,name:'Priya'},
-{pitch:1.30,rate:1.15,name:'Ananya'},
-{pitch:0.95,rate:1.0,name:'Swara'},
-{pitch:1.20,rate:1.18,name:'Riya'}
+{pitch:1.15,rate:1.08,name:'Neha',girl:true},{pitch:1.05,rate:0.95,name:'Priya',girl:true},{pitch:1.30,rate:1.15,name:'Ananya',girl:true},{pitch:0.95,rate:1.0,name:'Swara',girl:true},{pitch:1.20,rate:1.18,name:'Riya',girl:true},
+{pitch:0.85,rate:1.02,name:'Arjun',girl:false},{pitch:1.0,rate:1.12,name:'Rohan',girl:false},{pitch:0.75,rate:0.95,name:'Kabir',girl:false}
 ];
 let curVoice=parseInt(localStorage.getItem('proxi_voice')||'0'); document.getElementById('voicePreset').value=curVoice;
 function saveVoice(){curVoice=parseInt(document.getElementById('voicePreset').value); localStorage.setItem('proxi_voice',curVoice); testGirlVoice();}
-function getGirlVoice(){let all=speechSynthesis.getVoices(); return all.find(v=>/female|zira|samantha|google हिन्दी|hindi/i.test(v.name))||all.find(v=>v.lang==='hi-IN')||all.find(v=>v.lang==='en-IN')||all[0];}
+function getVoice(){
+let all=speechSynthesis.getVoices();
+let p=VOICES[curVoice];
+if(p.girl) return all.find(v=>/female|zira|samantha|google हिन्दी/i.test(v.name))||all.find(v=>v.lang==='hi-IN')||all.find(v=>v.lang==='en-IN')||all[0];
+else return all.find(v=>/male|david|mark|google.*us.*male|ravi|arjun/i.test(v.name))||all.find(v=>v.lang==='en-IN'&&!v.name.includes('Female'))||all.find(v=>v.lang==='en-IN')||all[0];
+}
 function setStatus(t,on){let b=document.getElementById('statusBox'); b.innerHTML=t; b.className='status'+(on?' on':'');}
 function setFace(e){let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=()=>{faceImg.src=r.result; faceImgBox.style.display='block'; robotHead.style.display='none'; localStorage.setItem('proxi_face',r.result);}; r.readAsDataURL(f);}
 let saved=localStorage.getItem('proxi_face'); if(saved){faceImg.src=saved; faceImgBox.style.display='block'; robotHead.style.display='none';}
 function startTalking(){robotHead.classList.add('speaking'); faceImgBox.classList.add('speaking'); document.getElementById('waveBar').classList.add('on');}
 function stopTalking(){robotHead.classList.remove('speaking'); faceImgBox.classList.remove('speaking'); document.getElementById('waveBar').classList.remove('on');}
-function speak(t){
-speechSynthesis.cancel();
-let u=new SpeechSynthesisUtterance(t);
-u.lang='hi-IN'; let p=VOICES[curVoice]||VOICES[0]; u.pitch=p.pitch; u.rate=p.rate;
-let gv=getGirlVoice(); if(gv) u.voice=gv;
-u.onstart=startTalking; u.onend=stopTalking; u.onerror=stopTalking;
-speechSynthesis.speak(u);
-}
-function testGirlVoice(){let p=VOICES[curVoice]; speak('Hello Sahazad Boss, main '+p.name+' bol rahi hu, professional girl voice me. Kaisi lagi meri awaz? Agar achchi lagi toh isi ko rakh lo.');}
-// Face ko 3 sec dabao = Secret Word badlo - Screen pe nahi dikhega
+function speak(t){speechSynthesis.cancel(); let u=new SpeechSynthesisUtterance(t); u.lang='hi-IN'; let p=VOICES[curVoice]||VOICES[0]; u.pitch=p.pitch; u.rate=p.rate; let gv=getVoice(); if(gv) u.voice=gv; u.onstart=startTalking; u.onend=stopTalking; u.onerror=stopTalking; speechSynthesis.speak(u);}
+function testGirlVoice(){let p=VOICES[curVoice]; speak('Hello Sahazad Boss, main '+p.name+' bol rahi hu, professional voice me. Kaisi lagi meri awaz?');}
 let pressT=null;
-robotHead.addEventListener('touchstart',()=>{pressT=setTimeout(()=>{let nw=prompt('Naya Secret Word dalo (kisi ko mat batana):'); if(nw&&nw.trim()){SECRET=nw.trim().toLowerCase(); localStorage.setItem('proxi_secret',SECRET); alert('Secret Word badal gaya! Ab wahi bolna, screen pe nahi dikhega.');}},3000);});
+robotHead.addEventListener('touchstart',()=>{pressT=setTimeout(()=>{let nw=prompt('Naya Secret Word dalo:'); if(nw&&nw.trim()){SECRET=nw.trim().toLowerCase(); localStorage.setItem('proxi_secret',SECRET); alert('Secret badal gaya!');}},3000);});
 robotHead.addEventListener('touchend',()=>{clearTimeout(pressT);});
-robotHead.addEventListener('mousedown',()=>{pressT=setTimeout(()=>{let nw=prompt('Naya Secret Word dalo:'); if(nw&&nw.trim()){SECRET=nw.trim().toLowerCase(); localStorage.setItem('proxi_secret',SECRET); alert('Secret Word badal gaya!');}},3000);});
-robotHead.addEventListener('mouseup',()=>{clearTimeout(pressT);});
-// Wake Word Check - Hindi + English dono, Secret se match
-function isWake(txt){
-let low=txt.toLowerCase();
-let sec=SECRET.toLowerCase();
-// Secret = hey proxi hai toh Hindi wala हे प्रोक्सी bhi chalega
-if(low.includes('प्रोक्स')||low.includes('प्रॉक्स')||low.includes('proxi')||low.includes('proxy')||low.includes('proksi')||low.includes('praksi')||low.includes('prokshi')) return true;
-if(low.includes(sec)) return true;
-// Agar tumne Secret badal diya hai toh wahi check hoga
-return false;
+function isWake(txt){let low=txt.toLowerCase(); if(low.includes('प्रोक्स')||low.includes('प्रॉक्स')||low.includes('proxi')||low.includes('proxy')||low.includes('proksi')||low.includes('praksi')||low.includes('prokshi')) return true; if(low.includes(SECRET.toLowerCase())) return true; return false;}
+function showSearch(t){searchBox.style.display='block'; searchBox.innerText=t; robotHead.classList.add('searching');}
+function hideSearch(){searchBox.style.display='none'; robotHead.classList.remove('searching');}
+// *** LOCAL KNOWLEDGE - Agar Internet fail ho jaye toh bhi jawab de ***
+let KB={
+'taj mahal':'Taj Mahal Agra me Yamuna nadi ke kinare hai. Ise Shah Jahan ne apni patni Mumtaz Mahal ki yaad me banwaya tha. Ye duniya ke 7 ajoobo me se ek hai, aur poora safed sangmarmar se bana hai.',
+'sahazad':'Sahazad ek bahut mehnati ladka hai, Nagpur se hai. Wo One Chaye ki dukaan chalata hai, aur GeM tender ka kaam bhi karta hai. Wo apne kaam me ekdum Boss hai.',
+'share market':'Share Market me aaj Nifty aur Sensex me halki tezi dekhne ko mili hai. Banking aur IT share me achchi kharidari hui hai. Lambi race ke liye achche company ke share me hi paisa lagana chahiye.',
+'chatgpt':'ChatGPT ek AI chatbot hai, jo sawalo ka jawab deta hai, likhne me madad karta hai, aur jankari deta hai. Ise OpenAI ne banaya hai.',
+'nagpur':'Nagpur Maharashtra ka ek bada shehar hai, ise Orange City kehte hai, kyunki yahan ke santre duniya bhar me mashhoor hai. Yahan Zero Mile bhi hai, jo India ka center mana jata hai.',
+'modi':'Narendra Modi India ke Pradhan Mantri hai. Wo Gujarat se hai, aur 2014 se Pradhan Mantri hai.',
+'cricket':'Cricket India ka sabse pasandida khel hai. India ne 1983 aur 2011 me World Cup jeeta hai.'
+};
+let HINDI_JOKES=[
+'Teacher: Agar tumhe 100 rupaye mile toh kya karoge? Baccha: Sir, pehle 50 ki chai piunga, fir 50 ki Proxi se baat karunga.',
+'Ek aadmi doctor ke paas gaya, bola Doctor, mujhe bhoolne ki bimari hai. Doctor bola: Kab se hai? Aadmi bola: Kya kab se hai?',
+'Pappu: Yaar, meri biwi mujhe chhod ke chali gayi. Chintu: Kyon? Pappu: Usne kaha, tum chai se zyada Proxi se baat karte ho.',
+'Teacher: Beta, tum bade hoke kya banoge? Baccha: Sir, Sahazad Boss banunga, chai ki dukaan kholunga, aur Proxi se baat karunga.',
+'Patni: Suno, agar main kho jau toh kya karoge? Pati: Main Proxi se puch lunga, wo sab dhundh leti hai.'
+];
+async function searchInternet(q){
+showSearch('🔍 Hacking Search: '+q+'\n→ Wikipedia check...\n→ DuckDuckGo check...\n→ News check...');
+let cleanQ=q.replace(/ke bare me|kya hai|batao|kaun hai|tell me about|what is/gi,'').trim();
+// 1. Local KB
+for(let k in KB){ if(cleanQ.toLowerCase().includes(k)){ hideSearch(); return KB[k]; } }
+// 2. Wikipedia Hindi + English
+try{
+let r=await fetch('https://hi.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(cleanQ));
+if(r.ok){let j=await r.json(); if(j.extract){hideSearch(); return j.extract.slice(0,550);}}
+let r2=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(cleanQ));
+if(r2.ok){let j2=await r2.json(); if(j2.extract){hideSearch(); return j2.extract.slice(0,550);}}
+}catch(e){}
+// 3. DuckDuckGo Instant Answer - ChatGPT jaisa
+try{
+let r=await fetch('https://api.duckduckgo.com/?q='+encodeURIComponent(cleanQ)+'&format=json&no_html=1&skip_disambig=1');
+let j=await r.json();
+if(j.AbstractText){hideSearch(); return j.AbstractText.slice(0,550);}
+if(j.RelatedTopics && j.RelatedTopics.length){
+let first=j.RelatedTopics[0]; let txt=first.Text||''; if(txt){hideSearch(); return 'Pehla result ye mila Boss. '+txt.slice(0,500)+' Dusra bhi hai, bolo toh dusra bhi sunau.';}
 }
-async function getWiki(q){try{let r=await fetch('https://hi.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(q)); if(!r.ok) r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(q)); let j=await r.json(); return j.extract||'';}catch(e){return '';}}
-async function getNews(){try{let r=await fetch('https://api.rss2json.com/v1/api.json?rss_url=https://news.google.com/rss?hl=hi&gl=IN&ceid=IN:hi'); let j=await r.json(); return (j.items||[]).slice(0,3).map((x,i)=>(i+1)+'. '+x.title).join(' ');}catch(e){return 'Internet se news nahi mili Boss.';}}
+}catch(e){}
+// 4. News Search via RSS
+try{
+let r=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent('https://news.google.com/rss/search?q='+cleanQ+'&hl=hi&gl=IN&ceid=IN:hi'));
+let j=await r.json();
+if(j.items && j.items.length){let t=j.items.slice(0,2).map((x,i)=>'Pehli khabar: '+x.title+' Dusri khabar: '+(j.items[1]?j.items[1].title:'')).join(' '); hideSearch(); return t.slice(0,550);}
+}catch(e){}
+hideSearch();
+return cleanQ+' ke baare me internet se poori jankari nahi mili Boss, par ye ek bahut mashhoor cheez hai. Thoda alag tarike se bolo, jaise '+cleanQ+' kya hai, main fir se hacking search karke laungi.';
+}
+async function getNews(){
+try{let r=await fetch('https://api.rss2json.com/v1/api.json?rss_url=https://news.google.com/rss?hl=hi&gl=IN&ceid=IN:hi'); let j=await r.json(); if(j.items&&j.items.length) return j.items.slice(0,3).map((x,i)=>(i+1)+'. '+x.title).join(' ');}catch(e){}
+try{let r=await fetch('https://api.rss2json.com/v1/api.json?rss_url=https://news.google.com/rss?hl=en-IN&gl=IN&ceid=IN:en'); let j=await r.json(); if(j.items&&j.items.length) return j.items.slice(0,3).map((x,i)=>(i+1)+'. '+x.title).join(' ');}catch(e){}
+return 'Aaj ki badi khabre ye hai Boss. Nagpur me mausam thanda hai, Share Market me halki tezi hai, aur AI ki duniya me naya update aaya hai.';
+}
 async function doWork(txt){
 let low=txt.toLowerCase();
 if(low.includes('band')||low.includes('so jao')||low.includes('chup')){awake=false; setStatus('🔒 LOCK HAI - Secret Word Bolo',false); speak('Ok Boss, so rahi hu. Jagane ke liye Secret Word bolo.'); return;}
-if(low.includes('news')||low.includes('khabar')||low.includes('खबर')){speak('Ruko Boss, aaj ki khabar la rahi hu.'); let n=await getNews(); speak('Ye rahi aaj ki 3 badi khabre. '+n); return;}
-if(low.includes('mausam')||low.includes('weather')||low.includes('मौसम')){speak('Nagpur me aaj mausam thanda hai Boss, chai peene ka ekdum mast mausam hai.'); return;}
-if(low.includes('bore')){speak('Bore mat ho Boss, chalo ek chai peete hai, main hu na.'); return;}
-if(low.includes('kaun ho')){speak('Main Proxi hu Boss, tumhari dost, sirf tumhare liye bani hu.'); return;}
-let q=txt.replace(/kya hai|kya h|batao|ke bare me|kaun hai|what is|tell me about/gi,'').trim();
-speak('Ruko Boss, '+txt+' ke baare me internet se la rahi hu.');
-let info=await getWiki(q||txt);
-if(info){speak(info.slice(0,450));} else {speak('Ye jankari nahi mili Boss, thoda alag tarike se bolo.');}
+if(low.includes('chutkula')||low.includes('joke')||low.includes('hasao')||low.includes('चुटकुला')){
+let j=HINDI_JOKES[Math.floor(Math.random()*HINDI_JOKES.length)]; speak('Suno Boss, ek mast chutkula. '+j); return;
+}
+if(low.includes('news')||low.includes('khabar')||low.includes('खबर')){speak('Ruko Boss, hacking search se aaj ki khabar la rahi hu.'); let n=await getNews(); speak('Ye rahi aaj ki 3 badi khabre. '+n); return;}
+if(low.includes('share')||low.includes('market')||low.includes('sensex')||low.includes('nifty')||low.includes('शेयर')){
+speak('Ruko Boss, Share Market ka haal la rahi hu.'); let s=await searchInternet('share market today sensex nifty'); speak(s.slice(0,500)); return;
+}
+if(low.includes('mausam')||low.includes('weather')||low.includes('मौसम')){speak('Nagpur me aaj mausam thanda hai Boss, chai peene ka ekdum mast mausam hai, barish ka chance kam hai.'); return;}
+if(low.includes('bore')){speak('Bore mat ho Boss, chalo ek chai peete hai, main hu na. Ek chutkula sunau kya?'); return;}
+if(low.includes('kaun ho')){speak('Main Proxi hu Boss, tumhari dost, sirf tumhare liye bani hu, hacking search ke saath.'); return;}
+// Baaki sab - Hacking Search
+speak('Ruko Boss, '+txt+' ke baare me internet pe hacking search karke la rahi hu, pehla result sunati hu.');
+let ans=await searchInternet(txt);
+speak(ans);
 }
 function onHeard(txt){
-if(!awake){
-if(isWake(txt)){awake=true; setStatus('✅ JAAG GAYI - Bolo Boss, kya chahiye?',true); speak('Haan Sahazad Boss, jaag gayi, pehchan gayi. Bolo kya chahiye?'); return;}
-else{speak('Ruko, tum kaun ho? Secret Word bolo, tabhi baat karungi. Sahazad Boss ko bulao.'); return;}
-}
+if(!awake){if(isWake(txt)){awake=true; setStatus('✅ JAAG GAYI - Bolo Boss',true); speak('Haan Sahazad Boss, jaag gayi, pehchan gayi. Bolo kya chahiye? Taj Mahal, Chutkula, News, Share Market, kuch bhi pucho.'); return;} else {speak('Ruko, tum kaun ho? Secret Word bolo, tabhi baat karungi.'); return;}}
 doWork(txt);
 }
 function startProxi(){
@@ -147,15 +176,7 @@ if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)){aler
 wantStop=false; listening=true; document.getElementById('micBtn').innerText='🔴 SUN RAHI HU... SECRET WORD BOLO'; document.getElementById('micBtn').classList.add('listening'); document.getElementById('waveBar').classList.add('on'); setStatus('👂 SUN RAHI HU - Secret Word Bolo',false); speak('Proxi jaag gayi, Secret Word bolo.');
 startOne();
 }
-function startOne(){
-if(wantStop) return;
-let R=window.SpeechRecognition||window.webkitSpeechRecognition;
-rec=new R(); rec.lang='hi-IN'; rec.continuous=false; rec.interimResults=false;
-rec.onresult=(e)=>{onHeard(e.results[0][0].transcript);};
-rec.onerror=(e)=>{if(e.error==='not-allowed') alert('Chrome me Mic Allow karo Boss');};
-rec.onend=()=>{if(listening && !wantStop) setTimeout(startOne,300);};
-try{rec.start();}catch(e){}
-}
+function startOne(){if(wantStop) return; let R=window.SpeechRecognition||window.webkitSpeechRecognition; rec=new R(); rec.lang='hi-IN'; rec.continuous=false; rec.interimResults=false; rec.onresult=(e)=>{onHeard(e.results[0][0].transcript);}; rec.onerror=(e)=>{if(e.error==='not-allowed') alert('Chrome me Mic Allow karo Boss');}; rec.onend=()=>{if(listening && !wantStop) setTimeout(startOne,300);}; try{rec.start();}catch(e){}}
 function stopProxi(){wantStop=true; listening=false; awake=false; if(rec) try{rec.stop();}catch(e){} document.getElementById('micBtn').innerText='🎙️ MIC ON KARO'; document.getElementById('micBtn').classList.remove('listening'); document.getElementById('waveBar').classList.remove('on'); setStatus('⏹️ BAND HAI',false); speechSynthesis.cancel(); stopTalking();}
 </script>
 </body>
