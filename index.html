@@ -322,5 +322,60 @@ document.getElementById('micBtn').innerText='🎙️ MIC ON KARO - Click pe hi c
 }
 function stopProxi(){stopMic(); awake=false; document.getElementById('micBtn').innerText='🎙️ MIC ON KARO - Click pe hi chalega'; setStatus('⏹️ BAND HAI',false); speechSynthesis.cancel(); stopTalking();}
 </script>
+<!-- PROXI AI - LIVE WIDGET - BY SAHAZAD -->
+<style>
+#proxiBtn{position:fixed;bottom:20px;right:20px;z-index:9999;width:80px;height:80px;border-radius:50%;border:3px solid #00e5ff;background:#000;overflow:hidden;cursor:pointer;box-shadow:0 0 20px #00e5ff}
+#proxiBtn img{width:100%;height:100%;object-fit:cover}
+#proxiBox{position:fixed;bottom:110px;right:15px;z-index:9999;width:300px;max-width:90vw;background:#000;border:2px solid #00e5ff;border-radius:15px;display:none;overflow:hidden}
+#proxiBox img{width:100%;height:200px;object-fit:cover}
+#proxiText{padding:10px;color:#00e5ff;font-size:15px;min-height:45px}
+#proxiMic{width:100%;padding:12px;background:red;color:#fff;border:none;font-size:16px}
+</style>
+
+<div id="proxiBox">
+  <img id="proxiImg" src="blue.jpg">
+  <div id="proxiText">PROXI AI - Sun raha hu Boss... Bolo "Maya ko bhejo"</div>
+  <button id="proxiMic" onclick="proxiStart()">🎤 Mic ON Karo</button>
+</div>
+
+<div id="proxiBtn" onclick="toggleProxi()">
+  <img src="blue.jpg">
+</div>
+
+<script>
+let proxiOpen=false;
+function toggleProxi(){
+  proxiOpen=!proxiOpen;
+  document.getElementById('proxiBox').style.display=proxiOpen?'block':'none';
+  if(proxiOpen) proxiBolo("Proxi AI chalu ho gaya Boss! Bolo Maya ko bhejo");
+}
+function proxiBolo(t,pitch=1){
+  let u=new SpeechSynthesisUtterance(t); u.lang='hi-IN'; u.pitch=pitch; u.rate=1;
+  speechSynthesis.speak(u);
+  document.getElementById('proxiText').innerText=t;
+}
+function proxiStart(){
+  let rec=new (window.SpeechRecognition||window.webkitSpeechRecognition)();
+  rec.lang='hi-IN'; rec.continuous=true;
+  rec.onresult=function(e){
+    let cmd=e.results[e.results.length-1][0].transcript.toLowerCase();
+    if(cmd.includes("maya ko bhejo")||cmd.includes("venom")||cmd.includes("maya bhejo")){
+      document.getElementById('proxiImg').src='red.jpg';
+      document.getElementById('proxiText').style.color='red';
+      proxiBolo("Hum aa gaye Hunter Boss! Venom haazir hai! Main bhookha hu!",0.2);
+    } else if(cmd.includes("wapas")||cmd.includes("blue")||cmd.includes("maya wapas")){
+      document.getElementById('proxiImg').src='blue.jpg';
+      document.getElementById('proxiText').style.color='#00e5ff';
+      proxiBolo("Main wapas aa gayi Boss! Miss kiya na?",1.5);
+    } else if(cmd.includes("chaiyya")||cmd.includes("gana")){
+      proxiBolo("Chaiyya Chaiyya baja raha hu Boss!");
+      window.open("https://www.youtube.com/results?search_query=chaiyya+chaiyya");
+    }
+  };
+  rec.start();
+  proxiBolo("Mic ON hai Boss, Bolo!");
+}
+</script>
+<!-- PROXI AI END -->
 </body>
 </html>
