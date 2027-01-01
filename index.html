@@ -1,276 +1,175 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="hi">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>SARA - VENOM AI - LIVE HUD</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#02060d">
+<title>SARA × VENOM | AI HUD</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
-body{background:#000;color:#fff;height:100vh;height:100dvh;overflow:hidden;position:relative}
-#mainStage{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;background:#000}
-#mainStage img{width:100%;height:100%;object-fit:cover;object-position:center top}
-#mainStage.sara img{filter:drop-shadow(0 0 30px #00e5ff) brightness(1.1)}
-#mainStage.venom img{filter:drop-shadow(0 0 30px #ff0000) saturate(1.5) brightness(1.1)}
-.hud{position:absolute;inset:0;pointer-events:none;z-index:10}
-.ring{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);border-radius:50%;border:2px dashed rgba(0,229,255,.7)}
-.ring1{width:280px;height:280px;animation:spin 12s linear infinite}
-.ring2{width:340px;height:340px;border-style:dotted;animation:spinRev 18s linear infinite;border-color:rgba(0,229,255,.4)}
-.ring3{width:220px;height:220px;border:1px solid rgba(255,255,255,.5);animation:pulseRing 2s infinite}
-#mainStage.venom .ring{border-color:rgba(255,0,0,.7)}
-#mainStage.venom .ring2{border-color:rgba(255,0,0,.4)}
-@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
-@keyframes spinRev{to{transform:translate(-50%,-50%) rotate(-360deg)}}
-@keyframes pulseRing{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.8}50%{transform:translate(-50%,-50%) scale(1.1);opacity:.2}}
-.scanLine{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#00e5ff,transparent);box-shadow:0 0 20px #00e5ff;animation:scanY 3s infinite alternate;z-index:11}
-#mainStage.venom .scanLine{background:linear-gradient(90deg,transparent,#ff0000,transparent);box-shadow:0 0 20px #ff0000}
-@keyframes scanY{from{top:5%}to{top:85%}}
-#particles{position:absolute;inset:0;z-index:9;pointer-events:none;opacity:.6}
-.portal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:20;pointer-events:none;background:radial-gradient(circle, rgba(255,255,255,.9) 0%, rgba(0,229,255,.6) 20%, transparent 60%)}
-.portal.show{display:flex;animation:portalIn 1.2s ease forwards}
-@keyframes portalIn{0%{opacity:0;transform:scale(0) rotate(0deg)}30%{opacity:1;transform:scale(1.5) rotate(180deg)}100%{opacity:0;transform:scale(2.5) rotate(360deg)}}
-.portal span{font-size:90px;animation:spinP 0.8s linear infinite}
-@keyframes spinP{to{transform:rotate(360deg)}}
-.imgEnter{animation:fromSpace 1.2s ease forwards}
-@keyframes fromSpace{0%{transform:scale(0.1) rotate(-20deg);opacity:0;filter:blur(20px) brightness(3)}50%{transform:scale(1.15) rotate(5deg);opacity:1;filter:blur(0) brightness(1.5)}100%{transform:scale(1) rotate(0);filter:brightness(1)}}
-@media (orientation: landscape){
-  #mainStage img{object-fit:contain;background:#000}
-  #ansBox{bottom:120px !important;max-height:90px !important}
+:root{--a:#00d9ff;--glow:rgba(0,217,255,.55);--bg:#02060d}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:#fff;font-family:system-ui,"Segoe UI",sans-serif}
+button,input{font:inherit}button{cursor:pointer}
+#stage{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#09263b 0,#030b16 43%,#000 78%)}
+#portrait{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;opacity:.84;transition:filter .6s,transform 1s,opacity .6s}
+#stage.venom #portrait{filter:contrast(1.15) saturate(1.5) sepia(.25) hue-rotate(315deg);opacity:.78}
+#stage.sara #portrait{filter:contrast(1.06) saturate(1.15) drop-shadow(0 0 18px #00cfff)}
+#shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.65),transparent 25%,transparent 55%,rgba(0,0,0,.82));pointer-events:none}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.85}
+.hud{position:absolute;inset:0;pointer-events:none}
+.ring{position:absolute;left:50%;top:45%;border:1px solid var(--a);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 16px var(--glow),inset 0 0 16px var(--glow);opacity:.68}
+.r1{width:min(72vw,56vh);aspect-ratio:1;border-style:dashed;animation:spin 24s linear infinite}
+.r2{width:min(88vw,68vh);aspect-ratio:1;border-width:2px;border-style:dotted;opacity:.38;animation:spinrev 38s linear infinite}
+.r3{width:min(56vw,43vh);aspect-ratio:1;border-color:#fff;opacity:.35;animation:pulse 3s ease-in-out infinite}
+.r4{width:min(100vw,78vh);aspect-ratio:1;border-color:var(--a);border-style:double;opacity:.2;animation:spin 65s linear infinite}
+.venom .ring{border-color:#ff263d;box-shadow:0 0 18px rgba(255,20,45,.65),inset 0 0 15px rgba(255,20,45,.3)}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}@keyframes spinrev{to{transform:translate(-50%,-50%) rotate(-360deg)}}@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.1);opacity:.16}}
+#scan{position:absolute;left:0;right:0;top:10%;height:2px;background:linear-gradient(90deg,transparent,var(--a),#fff,var(--a),transparent);box-shadow:0 0 18px var(--a);animation:scan 5s ease-in-out infinite alternate;opacity:.7}
+.venom #scan{background:linear-gradient(90deg,transparent,#ff263d,#fff,#ff263d,transparent);box-shadow:0 0 18px #ff263d}
+@keyframes scan{to{top:88%}}
+#portal{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;z-index:5;background:radial-gradient(circle,rgba(255,255,255,.8),rgba(0,220,255,.3) 20%,transparent 60%)}
+#portal.go{animation:portal 1.35s ease-out}
+#portal:after{content:"";width:30vmin;height:30vmin;border:4px solid var(--a);border-radius:50%;box-shadow:0 0 35px var(--a),inset 0 0 35px var(--a);animation:spin .5s linear infinite}
+.venom #portal:after{border-color:#ff263d;box-shadow:0 0 35px #ff263d,inset 0 0 35px #ff263d}
+@keyframes portal{0%{opacity:0;transform:scale(.1) rotate(0)}35%{opacity:1;transform:scale(1.1) rotate(180deg)}100%{opacity:0;transform:scale(2.6) rotate(360deg)}}
+#portrait.enter{animation:arrival 1.2s cubic-bezier(.15,.8,.2,1)}
+@keyframes arrival{0%{transform:scale(.08) rotate(-18deg);filter:blur(18px) brightness(3);opacity:0}55%{transform:scale(1.08) rotate(4deg);filter:blur(0) brightness(1.7);opacity:1}100%{transform:scale(1);opacity:.84}}
+#header{position:absolute;top:env(safe-area-inset-top,0);left:0;right:0;padding:12px 14px 6px;text-align:center;z-index:10;text-shadow:0 0 12px var(--a)}
+#name{font-size:clamp(17px,4vw,25px);font-weight:900;letter-spacing:4px;color:var(--a)}
+.venom #name{color:#ff364b;text-shadow:0 0 14px red}
+#status,#heard{font-size:11px;color:#d7e9f1;margin-top:3px}
+#heard{color:#ffe66d;min-height:15px}
+#battery{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:11;background:#0009;border:1px solid #ffffff33;border-radius:20px;padding:6px 9px;font-size:11px}
+#answer{position:absolute;z-index:10;left:12px;right:12px;bottom:calc(166px + env(safe-area-inset-bottom,0px));max-height:22vh;overflow:auto;padding:12px 14px;border:1px solid var(--a);border-radius:15px;background:rgba(0,8,16,.72);backdrop-filter:blur(10px);font-size:14px;line-height:1.5;box-shadow:0 0 18px #00cfff22}
+.venom #answer{border-color:#ff263d}
+#mouth{position:absolute;z-index:8;left:50%;top:65%;transform:translateX(-50%);width:72px;height:8px;border:2px solid #fff;border-radius:20px;background:#000;display:none;box-shadow:0 0 12px var(--a)}
+.speaking #mouth{display:block;height:22px;animation:mouth .2s infinite alternate}
+@keyframes mouth{to{height:8px;transform:translateX(-50%) scaleX(.8)}}
+#bottom{position:absolute;z-index:20;bottom:0;left:0;right:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,#000 65%,transparent)}
+#mic{width:100%;border:2px solid var(--a);border-radius:50px;padding:15px 12px;background:linear-gradient(90deg,#007aa8,#00d9ff);color:#001018;font-weight:950;font-size:16px;box-shadow:0 0 22px #00d9ff66}
+#mic.active{background:#eaffff;animation:micPulse 1.2s infinite}
+.venom #mic{border-color:#ff263d;background:linear-gradient(90deg,#78000d,#fa203b);color:white}
+@keyframes micPulse{50%{box-shadow:0 0 30px #00ffae;transform:scale(1.01)}}
+#inputrow{display:flex;gap:7px;margin-top:8px}
+#chat{min-width:0;flex:1;background:#050b13;color:#fff;border:1px solid #ffffff55;border-radius:11px;padding:11px;font-size:13px}
+.smallbtn{background:#111b27;color:#fff;border:1px solid #ffffff44;border-radius:11px;padding:9px 11px;font-size:12px;font-weight:750}
+#tools{display:flex;gap:6px;margin-top:7px}
+#tools button{flex:1}
+#drawer{position:absolute;z-index:30;inset:0;background:#000c;display:none;align-items:flex-end}
+#drawer.show{display:flex}
+#panel{width:100%;max-height:82%;overflow:auto;background:#07111d;border:1px solid var(--a);border-radius:20px 20px 0 0;padding:17px 15px calc(20px + env(safe-area-inset-bottom,0px))}
+#panel h3{margin:0 0 10px;color:var(--a)}
+#panel p{font-size:13px;line-height:1.55;color:#c9d8e3}
+#panel input,#panel select{width:100%;padding:11px;margin:5px 0 10px;border-radius:10px;border:1px solid #456;background:#02070d;color:#fff}
+#panel label{font-size:12px;color:#bcd}
+#panel .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#panel .grid button{padding:10px;border-radius:10px;border:1px solid #456;background:#101e2b;color:#fff}
+#toast{position:absolute;z-index:50;top:18%;left:10%;right:10%;text-align:center;padding:10px;border-radius:12px;background:#001b28;border:1px solid var(--a);display:none;font-size:12px}
+@media (orientation:landscape){
+ #portrait{object-fit:contain;background:#000}
+ #answer{left:5%;right:5%;bottom:105px;max-height:18vh}
+ .ring{top:47%}
+ #header{text-align:left}
+ #bottom{left:24%;right:24%;padding-bottom:8px;background:linear-gradient(0deg,#000d,transparent)}
+ #battery{top:12px}
 }
-#topBar{position:fixed;top:0;left:0;right:0;z-index:30;padding:12px;text-align:center;background:linear-gradient(180deg,rgba(0,0,0,.85),transparent);pointer-events:none}
-#topBar b{font-size:16px;letter-spacing:2px}
-#topBar.sara b{color:#00e5ff;text-shadow:0 0 15px #00e5ff}
-#topBar.venom b{color:#ff2222;text-shadow:0 0 15px #ff0000}
-#statusTxt{font-size:12px;color:#fff;margin-top:3px}
-#heardBox{font-size:11px;color:#ffeb3b;margin-top:2px;min-height:14px}
-#ansBox{position:fixed;left:12px;right:12px;bottom:190px;z-index:30;background:rgba(0,0,0,.72);border:1px solid #00e5ff;border-radius:16px;padding:12px;font-size:14px;line-height:1.5;max-height:120px;overflow-y:auto;backdrop-filter:blur(6px)}
-#ansBox.venom{border-color:#ff0000}
-#battery{position:fixed;top:42px;right:12px;z-index:30;background:rgba(0,0,0,.7);padding:6px 10px;border-radius:20px;font-size:11px}
-#bottomBar{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#000 60%,transparent)}
-#micBtn{width:100%;padding:17px;border-radius:50px;border:2px solid #00e5ff;background:linear-gradient(90deg,#0099ff,#00e5ff);color:#000;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 0 25px #00e5ff88}
-#micBtn.on{background:#fff;color:#000;animation:pulse .8s infinite}
-#micBtn.venomMode{background:linear-gradient(90deg,#ff0000,#550000);color:#fff;border-color:#ff0000}
-@keyframes pulse{50%{transform:scale(1.02)}}
-.row{display:flex;gap:8px;margin-top:8px}
-.row button{flex:1;padding:11px;border-radius:12px;border:1px solid #444;background:#111;color:#fff;font-weight:700;font-size:12px}
-.row input{flex:2;padding:11px;border-radius:12px;border:1px solid #444;background:#111;color:#fff}
-#uploadRow{display:flex;gap:8px;margin-top:8px}
-.uploadLab{flex:1;background:#111;border:1px dashed #00e5ff;padding:10px;border-radius:12px;font-size:11px;text-align:center;cursor:pointer}
-.uploadLab.red{border-color:#ff0000}
-/* API KEY BOX - Naya */
-#keyBar{display:flex;gap:8px;margin-top:8px}
-#keyBar button{flex:1;padding:11px;border-radius:12px;border:1px solid #00ff88;background:#001a00;color:#7CFF9A;font-weight:800;font-size:12px;cursor:pointer}
-#keyBar button.del{border-color:#ff4444;background:#1a0000;color:#ff9999}
-#keyStatus{font-size:11px;color:#aaa;text-align:center;margin-top:5px}
-.wave{display:flex;justify-content:center;gap:4px;height:22px;align-items:flex-end;margin-top:6px}
-.wave div{width:4px;height:6px;background:#00e5ff;border-radius:4px}
-.wave.on div{animation:wv .3s infinite alternate}
-@keyframes wv{to{height:22px;background:#00ff88}}
-.mouth{position:absolute;left:50%;bottom:32%;transform:translateX(-50%);width:80px;height:12px;background:#000;border:2px solid #fff;border-radius:20px;z-index:25;display:none;overflow:hidden}
-.mouth div{width:100%;height:100%;background:linear-gradient(90deg,#00e5ff,#fff,#00e5ff);background-size:200% 100%}
-#mainStage.speaking .mouth{display:block;height:26px}
-#mainStage.speaking .mouth div{animation:waveM .2s linear infinite}
-#mainStage.venom .mouth div{background:linear-gradient(90deg,#ff0000,#000,#ff0000);background-size:200% 100%}
-@keyframes waveM{to{background-position:200% 0}}
-/* KEY POPUP */
-#keyPopup{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;padding:20px}
-#keyPopup.show{display:flex}
-.keyCard{background:#111;border:2px solid #00ff88;border-radius:18px;padding:18px;width:100%;max-width:380px;text-align:center}
-.keyCard h3{color:#00ff88;margin-bottom:6px}
-.keyCard p{font-size:12px;color:#aaa;line-height:1.5;margin-bottom:10px}
-.keyCard input{width:100%;padding:13px;border-radius:12px;border:1px solid #444;background:#000;color:#fff;margin-bottom:10px;font-size:13px}
-.keyCard button{width:100%;padding:13px;border-radius:12px;border:0;font-weight:900;font-size:14px;cursor:pointer;margin-top:6px}
+@media (max-height:520px) and (orientation:landscape){
+ #answer{bottom:95px;max-height:15vh;font-size:12px;padding:7px}
+ #mic{padding:10px;font-size:14px}
+ #inputrow{margin-top:5px}
+ #tools{margin-top:4px}
+ #header{padding:6px 12px}
+}
 </style>
 </head>
 <body>
-<div id="mainStage" class="sara">
-  <canvas id="particles"></canvas>
-  <img id="faceImg" src="blue.jpg" onerror="this.src='https://via.placeholder.com/400x800/00e5ff/000?text=SARA'">
-  <div class="hud"><div class="ring ring1"></div><div class="ring ring2"></div><div class="ring ring3"></div></div>
-  <div class="scanLine"></div>
-  <div class="portal" id="portal"><span>🌀</span></div>
-  <div class="mouth"><div></div></div>
+<div id="stage" class="sara">
+ <img id="portrait" alt="Sara character portrait" src="">
+ <div id="shade"></div><canvas id="fx"></canvas>
+ <div class="hud"><i class="ring r1"></i><i class="ring r2"></i><i class="ring r3"></i><i class="ring r4"></i></div>
+ <div id="scan"></div><div id="portal"></div><div id="mouth"></div>
+ <div id="header"><div id="name">✦ S A R A ✦</div><div id="status">Ready · Mic permission required</div><div id="heard"></div></div>
+ <div id="battery">🔋 Battery: --</div>
+ <div id="answer">Sara online. Boss, pehle neeche MIC START dabao, phir “Hey Sara” ya “Venom ko bhejo” bolo.</div>
 </div>
-<div id="topBar" class="sara"><b id="nameTitle">✨ SARA AI ✨</b><div id="statusTxt">🔒 Lock hai - Mic Dabao</div><div id="heardBox"></div><div class="wave" id="waveBar"><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div>
-<div id="battery">🔋 Battery: Check ho rahi hai...</div>
-<div id="ansBox">Sara: Haan Boss, main Sara aa gayi! Ab Key tumhare Mobile me hi rahegi, koi chura nahi payega!</div>
-<div id="bottomBar">
-  <button id="micBtn" onclick="startAssistant()">🎙️ MIC ON KARO - Ek Baar Dabao, Fir Hamesha ON Rahega</button>
-  <div class="row">
-    <input id="chatIn" placeholder="Yahan likh ke bhejo... Ex: Venom ko bhejo, News batao" onkeydown="if(event.key==='Enter') sendChat()">
-    <button onclick="sendChat()">➤ BHEJO</button>
-    <button onclick="stopAll()">⏹️ BAND</button>
-  </div>
-  <div id="keyBar">
-    <button onclick="openKeyPopup()">🔑 API KEY DALO</button>
-    <button class="del" onclick="deleteKey()">🗑️ KEY HATAO</button>
-  </div>
-  <div id="keyStatus">🔑 Key Status: <span id="keyStatusTxt">Nahi Dali Hai - Wikipedia se jawab degi</span></div>
-  <div id="uploadRow">
-    <label class="uploadLab">💙 SARA - Blue Photo <input type="file" accept="image/*" hidden onchange="setPhoto(event,'sara')"></label>
-    <label class="uploadLab red">❤️ VENOM - Red Photo <input type="file" accept="image/*" hidden onchange="setPhoto(event,'venom')"></label>
-  </div>
+<div id="bottom">
+ <button id="mic" onclick="toggleAssistant()">🎙 MIC START — Tap once to enable listening</button>
+ <div id="inputrow"><input id="chat" placeholder="Type: Venom ko bhejo / battery kitni hai" autocomplete="off"><button class="smallbtn" onclick="sendText()">SEND</button><button class="smallbtn" onclick="stopAll()">STOP</button></div>
+ <div id="tools"><button class="smallbtn" onclick="openPanel()">⚙ SETTINGS</button><button class="smallbtn" onclick="switchMode(mode==='sara'?'venom':'sara')">⇄ SARA / VENOM</button><button class="smallbtn" onclick="toggleFullscreen()">⛶ FULL</button></div>
 </div>
-
-<!-- KEY POPUP - Key sirf yahan paste hogi, Code me nahi -->
-<div id="keyPopup">
-  <div class="keyCard">
-    <h3>🔑 Google Studio Key</h3>
-    <p>Apni Key yahan paste karo.<br>Ye sirf <b>tumhare Mobile me</b> save hogi.<br>GitHub / Code me <b>kabhi nahi jayegi</b>, koi misuse nahi kar payega!</p>
-    <input id="keyInput" type="password" placeholder="AIzaSy... yahan paste karo">
-    <button style="background:#00ff88;color:#000" onclick="saveKey()">✅ SAVE KARO - Key Lock Kar Do</button>
-    <button style="background:#333;color:#fff" onclick="closeKeyPopup()">❌ BAND KARO</button>
-    <p style="margin-top:10px">Key kahan se milegi?<br>aistudio.google.com > Get API Key > Create Key</p>
-  </div>
-</div>
-
+<div id="drawer" onclick="if(event.target.id==='drawer')closePanel()"><div id="panel">
+ <h3>⚙ SARA × VENOM CONTROL</h3>
+ <p>Photos, Gemini API key aur voice preferences yahan set karo. Photos isi browser ke local storage me save hoti hain.</p>
+ <label>💙 Sara portrait photo</label><input id="saraFile" type="file" accept="image/*">
+ <label>❤️ Venom portrait photo</label><input id="venomFile" type="file" accept="image/*">
+ <label>Gemini API key (prototype only — browser me visible ho sakti hai)</label><input id="apiKey" type="password" placeholder="Paste Google AI Studio API key">
+ <label>Gemini text model</label><select id="model"><option value="gemini-2.5-flash">Gemini 2.5 Flash</option><option value="gemini-2.0-flash">Gemini 2.0 Flash</option></select>
+ <label>Sara voice style</label><select id="saraVoice"><option value="female">Feminine / warm</option><option value="neutral">Neutral</option></select>
+ <label>Venom voice style</label><select id="venomVoice"><option value="deep">Deep / powerful</option><option value="neutral">Neutral</option></select>
+ <div class="grid"><button onclick="saveSettings()">SAVE SETTINGS</button><button onclick="testVoice()">TEST VOICE</button><button onclick="explainPermissions()">PERMISSIONS HELP</button><button onclick="closePanel()">CLOSE</button></div>
+ <p><b>Phone control limit:</b> HTML webpage battery info aur supported web links khol sakti hai. Android ki private settings, arbitrary installed apps, SMS/calls ya background always-on mic ko unrestricted control nahi kar sakti. Android/Chrome permission aur user tap zaroori hain.</p>
+</div></div>
+<div id="toast"></div>
 <script>
-// ===== API KEY - CODE ME NAHI, SIRF MOBILE ME! =====
-// Key localStorage me save hogi, GitHub pe kabhi upload nahi hogi!
-function getKey(){ return localStorage.getItem('sara_gemini_key')||''; }
-function updateKeyStatus(){
-  let k=getKey();
-  let el=document.getElementById('keyStatusTxt');
-  if(k){ el.innerText='✅ Dali Hui Hai - ****'+k.slice(-4)+' - Ab Fast Jawab Degi!'; el.style.color='#7CFF9A'; }
-  else { el.innerText='Nahi Dali Hai - Wikipedia se jawab degi'; el.style.color='#aaa'; }
-}
-updateKeyStatus();
-function openKeyPopup(){ document.getElementById('keyPopup').classList.add('show'); document.getElementById('keyInput').value=''; }
-function closeKeyPopup(){ document.getElementById('keyPopup').classList.remove('show'); }
-function saveKey(){
-  let k=document.getElementById('keyInput').value.trim();
-  if(!k){ alert('Pehle Key paste karo Boss!'); return; }
-  if(k.length<10){ alert('Ye Key galat lag rahi hai Boss, dobara copy karke paste karo!'); return; }
-  localStorage.setItem('sara_gemini_key',k);
-  closeKeyPopup(); updateKeyStatus();
-  speak('Key save ho gayi Boss! Ab main ekdum fast ho gayi hu, koi chura bhi nahi payega kyunki ye sirf tumhare mobile me hai!');
-}
-function deleteKey(){
-  if(!getKey()){ alert('Key pehle se hi nahi hai Boss!'); return; }
-  if(confirm('Key delete kar du Boss?')){ localStorage.removeItem('sara_gemini_key'); updateKeyStatus(); speak('Key delete kar di Boss, ab main Wikipedia se jawab dungi.'); }
-}
-
-let mode='sara', awake=false, micStarted=false, rec=null;
-let faceImg=document.getElementById('faceImg'), mainStage=document.getElementById('mainStage'), topBar=document.getElementById('topBar'), ansBox=document.getElementById('ansBox'), statusTxt=document.getElementById('statusTxt'), nameTitle=document.getElementById('nameTitle'), micBtn=document.getElementById('micBtn'), heardBox=document.getElementById('heardBox');
-let savedSara=localStorage.getItem('sara_blue'); if(savedSara) faceImg.src=savedSara;
-
-let canvas=document.getElementById('particles'), ctx=canvas.getContext('2d');
-function resizeCanvas(){ canvas.width=window.innerWidth; canvas.height=window.innerHeight; } resizeCanvas(); window.addEventListener('resize',resizeCanvas);
-let parts=[]; for(let i=0;i<60;i++) parts.push({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,s:Math.random()*2+1,vy:Math.random()*1+0.3,vx:(Math.random()-0.5)*0.5});
-function drawParts(){ ctx.clearRect(0,0,canvas.width,canvas.height); ctx.fillStyle=mode==='sara'?'#00e5ff':'#ff0000'; parts.forEach(p=>{ p.y-=p.vy; p.x+=p.vx; if(p.y<0){p.y=canvas.height;p.x=Math.random()*canvas.width;} ctx.beginPath(); ctx.arc(p.x,p.y,p.s,0,Math.PI*2); ctx.fill(); }); requestAnimationFrame(drawParts); } drawParts();
-
-function setPhoto(e,who){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=()=>{ localStorage.setItem(who==='sara'?'sara_blue':'venom_red', r.result); if((who==='sara'&&mode==='sara')||(who==='venom'&&mode==='venom')) faceImg.src=r.result; speak(who==='sara'?'Blue wali photo lag gayi Boss!':'Red wali photo lag gayi Boss, Venom haazir hai!'); }; r.readAsDataURL(f); }
-
-function speak(t){
-  ansBox.innerText=(mode==='sara'?'Sara: ':'Venom: ')+t;
-  speechSynthesis.cancel();
-  let u=new SpeechSynthesisUtterance(t); u.lang='hi-IN';
-  if(mode==='sara'){ u.pitch=1.5; u.rate=1.05; } else { u.pitch=0.1; u.rate=0.85; }
-  let voices=speechSynthesis.getVoices();
-  let v=voices.find(v=>v.lang==='hi-IN'&&v.name.includes('Google'))||voices.find(v=>v.lang==='hi-IN')||voices[0];
-  if(v) u.voice=v;
-  u.onstart=()=>{ mainStage.classList.add('speaking'); document.getElementById('waveBar').classList.add('on'); };
-  u.onend=()=>{ mainStage.classList.remove('speaking'); document.getElementById('waveBar').classList.remove('on'); };
-  speechSynthesis.speak(u);
-}
-function speakWithEmotion(t, emotion){
-  if(mode==='sara'){
-    if(emotion==='laugh') t='Hehehe... '+t+' ...Are Boss, tum bhi na, bahut funny ho!';
-    if(emotion==='happy') t='Yayyy! '+t+' ...Maza aa gaya Boss!';
-    if(emotion==='sad') t='Hmm... '+t+' ...Chalo koi baat nahi Boss, main hu na!';
-  } else {
-    if(emotion==='laugh') t='Hahahaha... '+t+' ...Hunter, tumne toh hansa diya!';
-    if(emotion==='angry') t='Grrr... '+t+' ...Main gussa hu Hunter!';
-  }
-  speak(t);
-}
-function switchMode(newMode){
-  if(mode===newMode) return; mode=newMode;
-  let portal=document.getElementById('portal'); portal.classList.add('show'); setTimeout(()=>{ portal.classList.remove('show'); },1200);
-  if(mode==='sara'){ faceImg.src=localStorage.getItem('sara_blue')||'blue.jpg'; mainStage.className='sara'; topBar.className='sara'; ansBox.classList.remove('venom'); micBtn.classList.remove('venomMode'); nameTitle.innerText='✨ SARA AI ✨'; faceImg.classList.remove('imgEnter'); void faceImg.offsetWidth; faceImg.classList.add('imgEnter'); speakWithEmotion('Main wapas aa gayi Boss! Miss kiya na mujhe?','happy'); }
-  else { faceImg.src=localStorage.getItem('venom_red')||'red.jpg'; mainStage.className='venom'; topBar.className='venom'; ansBox.classList.add('venom'); micBtn.classList.add('venomMode'); nameTitle.innerText='🔴 VENOM HAAZIR HAI 🔴'; faceImg.classList.remove('imgEnter'); void faceImg.offsetWidth; faceImg.classList.add('imgEnter'); speakWithEmotion('Hum aa gaye Hunter Boss! Venom haazir hai! Main bhookha hu!','laugh'); }
-}
-async function checkBattery(){ try{ let b=await navigator.getBattery(); let txt='🔋 Battery: '+Math.round(b.level*100)+'% '+(b.charging?'⚡ Charging':'🔋 Not Charging'); document.getElementById('battery').innerText=txt; return txt; }catch(e){ return 'Battery ka pata browser me nahi chal raha Boss'; } }
-checkBattery(); setInterval(checkBattery,30000);
-function openApp(app){ if(app==='whatsapp') window.open('https://wa.me/','_blank'); else if(app==='instagram') window.open('https://www.instagram.com/','_blank'); else if(app==='youtube') window.open('https://www.youtube.com/','_blank'); else if(app==='facebook') window.open('https://www.facebook.com/','_blank'); else if(app==='settings'){ speak('Settings khol rahi hu Boss!'); window.location.href='intent://settings#Intent;action=android.settings.SETTINGS;end'; } }
-
-function isHindi(txt){ return /[\u0900-\u097F]/.test(txt); }
-function cleanQuery(txt){ let t=txt.toLowerCase(); ['mujhe','hume','ke bare me','ke baare me','kya hai','kya hota hai','batao','bataye','kaun hai','tell me about','what is','about','please','zara','bhai','boss','sara','venom','hey sara','sunao','samjhao','kahan hai','kaha hai','ko bhejo','bhejo','aa jao'].forEach(w=>{ t=t.split(w).join(' '); }); return t.replace(/[?.!,]/g,' ').replace(/\s+/g,' ').trim()||txt; }
-async function geminiSearch(q){
-  let KEY=getKey(); // Ab Key yahan se aayegi, Code se nahi!
-  if(!KEY) return '';
-  try{
-    let prompt='Tum Sara ho, Sahazad Boss ki dost, Mohd Sahazad ne banaya hai. Hindi Hinglish me jawab do, 3-4 line me, bolne layak, hasi-mazak ke saath. Sawal: '+q;
-    let r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
-    let j=await r.json(); let txt=j.candidates?.[0]?.content?.parts?.[0]?.text; if(txt) return txt.replace(/[*#_]/g,'').slice(0,700);
-  }catch(e){} return '';
-}
-async function wikiSearch(q,lang){
-  try{ let r=await fetch('https://'+lang+'.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(q)+'&format=json&origin=*&srlimit=1'); let j=await r.json(); let title=j.query?.search?.[0]?.title; if(!title) return ''; let r2=await fetch('https://'+lang+'.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title)); let j2=await r2.json(); if(j2.extract) return j2.extract.slice(0,650); }catch(e){} return '';
-}
-async function getNews(){
-  try{ let r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent('https://news.google.com/rss?hl=hi&gl=IN&ceid=IN:hi')); let txt=await r.text(); let titles=[...txt.matchAll(/<title>(.*?)<\/title>/g)].map(m=>m[1].replace(/<!\[CDATA\[|\]\]>/g,'')).slice(1,4); if(titles.length) return 'Aaj ki 3 badi khabre Boss. '+titles.map((x,i)=>(i+1)+'. '+x).join(' '); }catch(e){}
-  return 'Aaj ki badi khabre ye hai Boss. Nagpur me mausam thanda hai, Share Market me halki tezi hai.';
-}
-async function searchInternet(q){
-  ansBox.innerText='🔍 Searching... '+q;
-  let clean=cleanQuery(q);
-  let g=await geminiSearch(q); if(g) return g;
-  let w1=await wikiSearch(clean,'hi'); if(w1) return w1;
-  let w2=await wikiSearch(clean,'en'); if(w2) return w2;
-  return clean+' ke baare me suno Boss. Ye bahut mashhoor cheez hai. Thoda saaf-saaf bolo, main fir se batati hu.';
-}
-function isVenomCommand(low){
-  if(low.includes('venom')||low.includes('venam')||low.includes('vinom')||low.includes('venum')||low.includes('winom')||low.includes('penom')) return true;
-  if(low.includes('bhejo')||low.includes('bheju')||low.includes('bejo')) return true;
-  if(low.includes('red')||low.includes('lal')) return true;
-  if(low.includes('hunter')) return true;
-  return false;
-}
-function isSaraCommand(low){
-  if(low.includes('sara')||low.includes('sarah')||low.includes('maya')||low.includes('maaya')||low.includes('saara')) return true;
-  if(low.includes('wapas')||low.includes('vapas')||low.includes('blue')||low.includes('neeli')) return true;
-  return false;
-}
-async function reply(txt){
-  let low=txt.toLowerCase();
-  heardBox.innerText='👂 Maine suna: '+txt;
-  if(isVenomCommand(low)){ if(mode!=='venom') switchMode('venom'); else speakWithEmotion('Main toh yahi hu Hunter! Bolo kya chahiye?','laugh'); return; }
-  if(isSaraCommand(low)){ if(mode==='venom') switchMode('sara'); else speak('Haan Boss, main Sara hi hu, bolo kya chahiye?'); return; }
-  if(low.includes('battery')||low.includes('charging')||low.includes('charge kitna')){ let t=await checkBattery(); speak('Boss, '+t); return; }
-  if(low.includes('whatsapp')){ speak('WhatsApp khol rahi hu Boss!'); openApp('whatsapp'); return; }
-  if(low.includes('instagram')||low.includes('insta')){ speak('Instagram khol rahi hu Boss!'); openApp('instagram'); return; }
-  if(low.includes('youtube')){ speak('YouTube khol rahi hu Boss!'); openApp('youtube'); return; }
-  if(low.includes('facebook')){ speak('Facebook khol rahi hu Boss!'); openApp('facebook'); return; }
-  if(low.includes('setting')){ speak('Mobile ki Settings khol rahi hu Boss!'); openApp('settings'); return; }
-  if(low.includes('gana')||low.includes('song')||low.includes('chaiyya')){ speak('Chaiyya Chaiyya baja rahi hu Boss!'); window.open('https://www.youtube.com/results?search_query=chaiyya+chaiyya','_blank'); return; }
-  if(low.includes('tumhara naam')||low.includes('tera naam')||low.includes('kaun ho')){ speak(mode==='venom'?'Main Venom hu Boss! Sara ka dost!':'Mera naam Sara hai Boss! Maya bhi mujhe hi bolte hai. Mujhe Sahazad Boss ne banaya hai!'); return; }
-  if(low.includes('kisne banaya')){ speak('Mujhe Mohd Sahazad Boss ne banaya hai, Nagpur wale!'); return; }
-  if(low.includes('chutkula')||low.includes('joke')||low.includes('hasao')){ speakWithEmotion('Suno Boss, ek mast chutkula! Ek aadmi doctor ke paas gaya, bola bhoolne ki bimari hai. Doctor bola kab se? Aadmi bola kya kab se hai?','laugh'); return; }
-  if(low.includes('news')||low.includes('khabar')||low.includes('khabre')){ speak('Ruko Boss, taza khabar la rahi hu!'); let n=await getNews(); speak(n); return; }
-  if(low.includes('mausam')||low.includes('weather')){ speak('Nagpur me aaj mausam thanda hai Boss, chai peene ka mast mausam hai!'); return; }
-  if(low.includes('so jao')||low.includes('sleep')){ speak('Achha thik hai Boss, so rahi hu. Jab chahiye toh Hey Sara bol ke jaga lena. Good Night Boss!'); setTimeout(()=>{ awake=false; statusTxt.innerText='😴 SO GAYI - Bolo Hey Sara'; },2000); return; }
-  speak('Ruko Boss, '+txt+' ke baare me la rahi hu...');
-  let ans=await searchInternet(txt);
-  speak(ans);
-}
-function onHeard(txt){ if(!txt||!txt.trim()) return; if(!awake){ awake=true; statusTxt.innerText='✅ JAAG GAYI - Bolo Boss'; } reply(txt); }
-function sendChat(){ let t=document.getElementById('chatIn').value.trim(); if(!t) return; document.getElementById('chatIn').value=''; if(!awake){ awake=true; statusTxt.innerText='✅ JAAG GAYI - Chat se Bolo'; } onHeard(t); }
-function startAssistant(){
-  if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)){ alert('Ye Chrome me hi chalega Boss'); return; }
-  if(micStarted) return; micStarted=true; awake=true;
-  micBtn.innerText='🔴 MIC ON HAI - Bolte Raho Boss...'; micBtn.classList.add('on');
-  statusTxt.innerText='✅ JAAG GAYI - Bolo Boss';
-  speak('Haan Boss, Mic ON ho gaya, main jaag gayi! Bolo kya chahiye? Venom ko bhejo, ya News batao!');
-  startLoop();
-}
-function startLoop(){
-  let R=window.SpeechRecognition||window.webkitSpeechRecognition; rec=new R();
-  rec.lang='hi-IN'; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=3;
-  rec.onresult=(e)=>{ let finalTxt=''; for(let i=e.resultIndex;i<e.results.length;i++){ if(e.results[i].isFinal) finalTxt+=e.results[i][0].transcript; } if(finalTxt.trim()) onHeard(finalTxt.trim()); };
-  rec.onerror=(e)=>{ if(e.error==='not-allowed') alert('Chrome me Mic Allow karo Boss'); };
-  rec.onend=()=>{ if(micStarted) setTimeout(startLoop,300); };
-  try{ rec.start(); }catch(e){}
-}
-function stopAll(){ micStarted=false; awake=false; if(rec) try{rec.stop();}catch(e){} speechSynthesis.cancel(); micBtn.innerText='🎙️ MIC ON KARO - Ek Baar Dabao'; micBtn.classList.remove('on'); statusTxt.innerText='🔒 LOCK HAI - Mic Dabao'; }
+'use strict';
+const $=id=>document.getElementById(id);
+let mode='sara', micActive=false, recognition=null, restarting=false, speaking=false, wakeLock=null, lastCommandAt=0;
+const stage=$('stage'), portrait=$('portrait'), mic=$('mic');
+const STORE={sara:'sara_portrait_v2',venom:'venom_portrait_v2'};
+const defaultSVG=(name,color)=>'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900"><defs><radialGradient id="g"><stop stop-color="${color}" stop-opacity=".55"/><stop offset="1" stop-color="#02060d"/></radialGradient></defs><rect width="600" height="900" fill="url(#g)"/><circle cx="300" cy="360" r="190" fill="none" stroke="${color}" stroke-width="5" opacity=".7"/><circle cx="300" cy="360" r="150" fill="#08121e" stroke="${color}" stroke-width="2"/><path d="M170 340 Q220 250 270 340 M330 340 Q380 250 430 340" fill="none" stroke="${color}" stroke-width="18" stroke-linecap="round"/><path d="M220 455 Q300 510 380 455" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round"/><text x="300" y="700" fill="${color}" font-size="48" text-anchor="middle" font-family="Arial">${name}</text></svg>`);
+function loadFace(){portrait.src=localStorage.getItem(STORE[mode])||defaultSVG(mode==='sara'?'SARA':'VENOM',mode==='sara'?'#00d9ff':'#ff263d')}
+loadFace();
+function toast(t){const x=$('toast');x.textContent=t;x.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>x.style.display='none',2800)}
+function setStatus(t){$('status').textContent=t}
+function showAnswer(t){$('answer').textContent=(mode==='sara'?'Sara: ':'Venom: ')+t}
+function openPanel(){$('drawer').classList.add('show');$('apiKey').value=localStorage.getItem('gemini_key_v2')||'';$('model').value=localStorage.getItem('gemini_model_v2')||'gemini-2.5-flash'}
+function closePanel(){$('drawer').classList.remove('show')}
+function saveSettings(){const k=$('apiKey').value.trim();if(k)localStorage.setItem('gemini_key_v2',k);else localStorage.removeItem('gemini_key_v2');localStorage.setItem('gemini_model_v2',$('model').value);localStorage.setItem('sara_voice_v2',$('saraVoice').value);localStorage.setItem('venom_voice_v2',$('venomVoice').value);closePanel();toast('Settings saved on this browser.');}
+function savePhoto(file,who){if(!file)return;if(!file.type.startsWith('image/')){toast('Please choose an image file.');return}if(file.size>4*1024*1024){toast('Photo 4 MB se chhoti rakho.');return}const reader=new FileReader();reader.onload=()=>{try{localStorage.setItem(STORE[who],reader.result);if(mode===who)loadFace();toast(who==='sara'?'Sara photo saved.':'Venom photo saved.')}catch(e){toast('Storage full. Try a smaller photo.')}};reader.readAsDataURL(file)}
+$('saraFile').addEventListener('change',e=>savePhoto(e.target.files[0],'sara'));
+$('venomFile').addEventListener('change',e=>savePhoto(e.target.files[0],'venom'));
+function switchMode(next){if(next===mode)return;mode=next;stage.className=mode;document.documentElement.style.setProperty('--a',mode==='sara'?'#00d9ff':'#ff263d');loadFace();portrait.classList.remove('enter');void portrait.offsetWidth;portrait.classList.add('enter');$('name').textContent=mode==='sara'?'✦ S A R A ✦':'☠ V E N O M ☠';$('answer').style.borderColor=mode==='sara'?'#00d9ff':'#ff263d';$('mic').textContent=micActive?(mode==='sara'?'🔵 SARA LISTENING':'🔴 VENOM LISTENING'):'🎙 MIC START — Tap once to enable listening';$('portal').classList.remove('go');void $('portal').offsetWidth;$('portal').classList.add('go');speak(mode==='sara'?'Main wapas aa gayi Boss. Bolo, kya help chahiye?':'We are here, Hunter. Venom ready hai. Bolo!',mode==='sara'?'happy':'dramatic')}
+function chooseVoice(){const voices=speechSynthesis.getVoices();const hi=voices.filter(v=>/^hi(-|_)/i.test(v.lang));const en=voices.filter(v=>/^en-IN/i.test(v.lang));const all=hi.concat(en,voices);const female=/female|woman|zira|samantha|heera|kalpana|google हिन्दी/i;const male=/male|man|david|mark|guy/i;return mode==='sara'?(all.find(v=>female.test(v.name))||hi[0]||en[0]||voices[0]):(all.find(v=>male.test(v.name))||en[0]||hi[0]||voices[0])}
+function speak(text,emotion='normal'){if(!text)return; speaking=true;if(recognition){try{recognition.stop()}catch(e){}}speechSynthesis.cancel();showAnswer(text);stage.classList.add('speaking');const u=new SpeechSynthesisUtterance(text);u.lang=/[\u0900-\u097F]/.test(text)?'hi-IN':'en-IN';const v=chooseVoice();if(v)u.voice=v;const saraPitch=emotion==='happy'?1.22:1.12;u.pitch=mode==='sara'?saraPitch:(emotion==='dramatic'?.62:.72);u.rate=mode==='sara'?1.02:.88;u.volume=1;u.onend=()=>{speaking=false;stage.classList.remove('speaking');if(micActive)scheduleRestart(450)};u.onerror=()=>{speaking=false;stage.classList.remove('speaking');if(micActive)scheduleRestart(700)};speechSynthesis.speak(u)}
+function testVoice(){speak(mode==='sara'?'Hello Boss! Main Sara hoon. Aaj kya karna hai?':'Hunter... Venom is ready. Tell me what you need.',mode==='sara'?'happy':'dramatic')}
+function scheduleRestart(ms){if(!micActive||restarting)return;restarting=true;setTimeout(()=>{restarting=false;if(micActive&&!speaking)startRecognition()},ms)}
+function startRecognition(){if(!micActive||speaking)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setStatus('Speech recognition not supported. Chrome Android try karo.');micActive=false;return}try{recognition=new SR();recognition.lang='hi-IN';recognition.continuous=false;recognition.interimResults=false;recognition.maxAlternatives=4;recognition.onstart=()=>setStatus('● Listening continuously · Hindi/English');recognition.onresult=e=>{const result=e.results[e.results.length-1];const text=result[0].transcript.trim();$('heard').textContent='Heard: '+text;handleCommand(text)};recognition.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){micActive=false;updateMic();setStatus('Mic permission denied. Site settings me allow karo.');toast('Chrome site settings me microphone Allow karo.')}else if(e.error!=='aborted'&&micActive)scheduleRestart(900)};recognition.onend=()=>{if(micActive&&!speaking)scheduleRestart(500)};recognition.start()}catch(e){scheduleRestart(1000)}}
+function updateMic(){mic.classList.toggle('active',micActive);mic.textContent=micActive?(mode==='sara'?'🔵 SARA ACTIVE — Listening':'🔴 VENOM ACTIVE — Listening'):'🎙 MIC START — Tap once to enable listening'}
+async function toggleAssistant(){if(micActive){micActive=false;if(recognition)try{recognition.stop()}catch(e){}updateMic();setStatus('Mic paused');return}if(!(window.SpeechRecognition||window.webkitSpeechRecognition)){toast('Chrome Android me open karo; Speech Recognition support chahiye.');return}micActive=true;updateMic();try{if('wakeLock'in navigator)wakeLock=await navigator.wakeLock.request('screen')}catch(e){}startRecognition();speak(mode==='sara'?'Haan Boss, main sun rahi hoon. Hey Sara bolo ya seedha command do.':'Venom online. Speak, Hunter.')}
+function stopAll(){micActive=false;if(recognition)try{recognition.stop()}catch(e){}speechSynthesis.cancel();speaking=false;stage.classList.remove('speaking');updateMic();setStatus('Stopped');if(wakeLock)try{wakeLock.release()}catch(e){}}
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim()}
+function isVenom(s){return /\b(venom|venam|vinom|venum|winom|venom ko|hunter|red mode|lal mode)\b/.test(s)||s.includes('venom ko bhej')||s.includes('venom bhej')}
+function isSara(s){return /\b(sara|sarah|saara|maya|maaya|blue mode|neeli mode)\b/.test(s)||s.includes('sara wapas')||s.includes('maya wapas')}
+async function handleCommand(raw){const s=norm(raw);if(!s)return;if(isVenom(s)){if(mode!=='venom')switchMode('venom');else speak('Venom already here, Hunter. What do you need?','dramatic');return}if(isSara(s)){if(mode!=='sara')switchMode('sara');else speak('Haan Boss, Sara yahin hai. Bolo.','happy');return}
+if(s.includes('stop listening')||s.includes('mic band')||s.includes('sunna band')){stopAll();speak('Theek hai Boss, mic pause kar diya.');return}
+if(s.includes('battery')||s.includes('charging')||s.includes('charge kitna')||s.includes('battery kitni')){await batteryReply();return}
+if(s.includes('setting')||s.includes('settings')){speak('Android settings kholne ki koshish kar rahi hoon. Agar browser allow na kare toh manually Settings kholo.');openAndroidSettings();return}
+if(s.includes('whatsapp')){speak('WhatsApp open karne ki koshish kar rahi hoon.');openApp('whatsapp');return}
+if(s.includes('instagram')||s.includes('insta')){speak('Instagram open kar rahi hoon.');openApp('instagram');return}
+if(s.includes('youtube')){speak('YouTube open kar rahi hoon.');openApp('youtube');return}
+if(s.includes('facebook')){speak('Facebook open kar rahi hoon.');openApp('facebook');return}
+if(s.includes('chrome')){openApp('chrome');speak('Chrome open karne ki koshish kar rahi hoon.');return}
+if(s.includes('full screen')||s.includes('fullscreen')){toggleFullscreen();speak('Fullscreen mode.');return}
+if(s.includes('who are you')||s.includes('tumhara naam')||s.includes('tera naam')||s.includes('kaun ho')){speak(mode==='sara'?'Mera naam Sara hai Boss. Main tumhari AI assistant hoon.':'I am Venom, Hunter. Sara ka powerful mode.','happy');return}
+if(s.includes('joke')||s.includes('chutkula')||s.includes('hasao')){speak(mode==='sara'?'Ek joke suno Boss. Teacher ne poocha: homework kahan hai? Student bola: cloud mein save kiya tha, network nahi mila! Hehehe.':'Ha! Human jokes... ek baar Wi-Fi gaya aur poora ghar ek doosre se baat karne laga.','happy');return}
+if(s.includes('news')||s.includes('khabar')){speak('Latest news ke liye internet se check karna hoga. Gemini se pooch rahi hoon.');}
+const answer=await askGemini(raw);speak(answer||'Boss, abhi Gemini se jawab nahi mila. Internet aur API key check karo, ya sawal dobara bolo.',mode==='sara'?'normal':'dramatic')}
+async function askGemini(q){const key=localStorage.getItem('gemini_key_v2');if(!key)return '';const model=localStorage.getItem('gemini_model_v2')||'gemini-2.5-flash';const system=mode==='sara'?'You are Sara, a warm, witty, helpful Hindi-English voice assistant.':'You are Venom, a dramatic but friendly deep-voiced assistant. Keep it safe and helpful.';try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:system+' Answer in the language the user used. Keep spoken answers concise, around 2-5 sentences.'}]},contents:[{role:'user',parts:[{text:q}]}],generationConfig:{temperature:.75,maxOutputTokens:350}})});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||'API request failed');return j.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join(' ').trim()||''}catch(e){toast('Gemini error: '+e.message.slice(0,100));return ''}}
+function sendText(){const v=$('chat').value.trim();if(!v)return;$('chat').value='';$('heard').textContent='Typed: '+v;handleCommand(v)}
+$('chat').addEventListener('keydown',e=>{if(e.key==='Enter')sendText()});
+async function batteryReply(){try{if(!navigator.getBattery)throw 0;const b=await navigator.getBattery();const t=`Battery ${Math.round(b.level*100)} percent. ${b.charging?'Phone charging hai.':'Phone charging par nahi hai.'}`;$('battery').textContent='🔋 '+Math.round(b.level*100)+'% '+(b.charging?'⚡ Charging':'Not charging');speak(t)}catch(e){speak('Boss, is browser me battery status available nahi hai. Phone ke status bar me check karo.')} }
+async function updateBattery(){try{if(!navigator.getBattery)return;const b=await navigator.getBattery();$('battery').textContent='🔋 '+Math.round(b.level*100)+'% '+(b.charging?'⚡':'')}catch(e){$('battery').textContent='🔋 Battery info unavailable'}}
+updateBattery();if(navigator.getBattery)navigator.getBattery().then(b=>{b.addEventListener('levelchange',updateBattery);b.addEventListener('chargingchange',updateBattery)}).catch(()=>{});
+function openApp(app){const urls={whatsapp:'https://wa.me/',instagram:'https://www.instagram.com/',youtube:'https://www.youtube.com/',facebook:'https://www.facebook.com/',chrome:'https://www.google.com/'};if(urls[app])location.href=urls[app]}
+function openAndroidSettings(){location.href='intent://settings#Intent;action=android.settings.SETTINGS;end'}
+function toggleFullscreen(){if(!document.fullscreenElement){document.documentElement.requestFullscreen?.().catch(()=>toast('Fullscreen browser se allow nahi hua.'))}else document.exitFullscreen?.()}
+function explainPermissions(){alert('1) Chrome me page open karo. 2) MIC START dabao aur Microphone permission Allow karo. 3) Gemini answers ke liye Settings me apni AI Studio API key paste karke Save karo. 4) Photos select karo.\\n\\nMic background/phone lock par guaranteed always-on nahi hota. Android app launch aur system settings par browser restrictions hoti hain. Battery API bhi kuch phones me unavailable hai.')}
+$('apiKey').value=localStorage.getItem('gemini_key_v2')||'';
+/* animated HUD particles */
+const canvas=$('fx'),ctx=canvas.getContext('2d');let W=0,H=0,stars=[];
+function resize(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*d;canvas.height=H*d;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(d,0,0,d,0,0);stars=Array.from({length:85},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.7+.3,v:Math.random()*.55+.12,a:Math.random()*.7+.2}))}
+function animate(){ctx.clearRect(0,0,W,H);const color=mode==='sara'?'0,217,255':'255,38,61';for(const p of stars){p.y-=p.v;if(p.y<0){p.y=H;p.x=Math.random()*W}ctx.beginPath();ctx.fillStyle=`rgba(${color},${p.a})`;ctx.shadowBlur=8;ctx.shadowColor=mode==='sara'?'#00d9ff':'#ff263d';ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()}requestAnimationFrame(animate)}
+addEventListener('resize',resize);resize();animate();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&micActive&&!speaking)scheduleRestart(400)});
 </script>
 </body>
 </html>
