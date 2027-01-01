@@ -2,27 +2,46 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>SARA - VENOM AI</title>
+<title>SARA - VENOM AI - LIVE HUD</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
 body{background:#000;color:#fff;height:100vh;height:100dvh;overflow:hidden;position:relative}
 #mainStage{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;background:#000}
 #mainStage img{width:100%;height:100%;object-fit:cover;object-position:center top}
-#mainStage.sara img{filter:drop-shadow(0 0 30px #00e5ff)}
-#mainStage.venom img{filter:drop-shadow(0 0 30px #ff0000) saturate(1.4)}
+#mainStage.sara img{filter:drop-shadow(0 0 30px #00e5ff) brightness(1.1)}
+#mainStage.venom img{filter:drop-shadow(0 0 30px #ff0000) saturate(1.5) brightness(1.1)}
+.hud{position:absolute;inset:0;pointer-events:none;z-index:10}
+.ring{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);border-radius:50%;border:2px dashed rgba(0,229,255,.7)}
+.ring1{width:280px;height:280px;animation:spin 12s linear infinite}
+.ring2{width:340px;height:340px;border-style:dotted;animation:spinRev 18s linear infinite;border-color:rgba(0,229,255,.4)}
+.ring3{width:220px;height:220px;border:1px solid rgba(255,255,255,.5);animation:pulseRing 2s infinite}
+#mainStage.venom .ring{border-color:rgba(255,0,0,.7)}
+#mainStage.venom .ring2{border-color:rgba(255,0,0,.4)}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes spinRev{to{transform:translate(-50%,-50%) rotate(-360deg)}}
+@keyframes pulseRing{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.8}50%{transform:translate(-50%,-50%) scale(1.1);opacity:.2}}
+.scanLine{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#00e5ff,transparent);box-shadow:0 0 20px #00e5ff;animation:scanY 3s infinite alternate;z-index:11}
+#mainStage.venom .scanLine{background:linear-gradient(90deg,transparent,#ff0000,transparent);box-shadow:0 0 20px #ff0000}
+@keyframes scanY{from{top:5%}to{top:85%}}
+#particles{position:absolute;inset:0;z-index:9;pointer-events:none;opacity:.6}
 .portal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:20;pointer-events:none;background:radial-gradient(circle, rgba(255,255,255,.9) 0%, rgba(0,229,255,.6) 20%, transparent 60%)}
 .portal.show{display:flex;animation:portalIn 1.2s ease forwards}
 @keyframes portalIn{0%{opacity:0;transform:scale(0) rotate(0deg)}30%{opacity:1;transform:scale(1.5) rotate(180deg)}100%{opacity:0;transform:scale(2.5) rotate(360deg)}}
-.portal span{font-size:90px;animation:spin 0.8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
+.portal span{font-size:90px;animation:spinP 0.8s linear infinite}
+@keyframes spinP{to{transform:rotate(360deg)}}
 .imgEnter{animation:fromSpace 1.2s ease forwards}
 @keyframes fromSpace{0%{transform:scale(0.1) rotate(-20deg);opacity:0;filter:blur(20px) brightness(3)}50%{transform:scale(1.15) rotate(5deg);opacity:1;filter:blur(0) brightness(1.5)}100%{transform:scale(1) rotate(0);filter:brightness(1)}}
+@media (orientation: landscape){
+  #mainStage img{object-fit:contain;background:#000}
+  #ansBox{bottom:120px !important;max-height:90px !important}
+}
 #topBar{position:fixed;top:0;left:0;right:0;z-index:30;padding:12px;text-align:center;background:linear-gradient(180deg,rgba(0,0,0,.85),transparent);pointer-events:none}
 #topBar b{font-size:16px;letter-spacing:2px}
 #topBar.sara b{color:#00e5ff;text-shadow:0 0 15px #00e5ff}
 #topBar.venom b{color:#ff2222;text-shadow:0 0 15px #ff0000}
 #statusTxt{font-size:12px;color:#fff;margin-top:3px}
-#ansBox{position:fixed;left:12px;right:12px;bottom:150px;z-index:30;background:rgba(0,0,0,.72);border:1px solid #00e5ff;border-radius:16px;padding:12px;font-size:14px;line-height:1.5;max-height:140px;overflow-y:auto;backdrop-filter:blur(6px)}
+#heardBox{font-size:11px;color:#ffeb3b;margin-top:2px;min-height:14px}
+#ansBox{position:fixed;left:12px;right:12px;bottom:190px;z-index:30;background:rgba(0,0,0,.72);border:1px solid #00e5ff;border-radius:16px;padding:12px;font-size:14px;line-height:1.5;max-height:120px;overflow-y:auto;backdrop-filter:blur(6px)}
 #ansBox.venom{border-color:#ff0000}
 #battery{position:fixed;top:42px;right:12px;z-index:30;background:rgba(0,0,0,.7);padding:6px 10px;border-radius:20px;font-size:11px}
 #bottomBar{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#000 60%,transparent)}
@@ -36,6 +55,11 @@ body{background:#000;color:#fff;height:100vh;height:100dvh;overflow:hidden;posit
 #uploadRow{display:flex;gap:8px;margin-top:8px}
 .uploadLab{flex:1;background:#111;border:1px dashed #00e5ff;padding:10px;border-radius:12px;font-size:11px;text-align:center;cursor:pointer}
 .uploadLab.red{border-color:#ff0000}
+/* API KEY BOX - Naya */
+#keyBar{display:flex;gap:8px;margin-top:8px}
+#keyBar button{flex:1;padding:11px;border-radius:12px;border:1px solid #00ff88;background:#001a00;color:#7CFF9A;font-weight:800;font-size:12px;cursor:pointer}
+#keyBar button.del{border-color:#ff4444;background:#1a0000;color:#ff9999}
+#keyStatus{font-size:11px;color:#aaa;text-align:center;margin-top:5px}
 .wave{display:flex;justify-content:center;gap:4px;height:22px;align-items:flex-end;margin-top:6px}
 .wave div{width:4px;height:6px;background:#00e5ff;border-radius:4px}
 .wave.on div{animation:wv .3s infinite alternate}
@@ -46,40 +70,99 @@ body{background:#000;color:#fff;height:100vh;height:100dvh;overflow:hidden;posit
 #mainStage.speaking .mouth div{animation:waveM .2s linear infinite}
 #mainStage.venom .mouth div{background:linear-gradient(90deg,#ff0000,#000,#ff0000);background-size:200% 100%}
 @keyframes waveM{to{background-position:200% 0}}
+/* KEY POPUP */
+#keyPopup{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;padding:20px}
+#keyPopup.show{display:flex}
+.keyCard{background:#111;border:2px solid #00ff88;border-radius:18px;padding:18px;width:100%;max-width:380px;text-align:center}
+.keyCard h3{color:#00ff88;margin-bottom:6px}
+.keyCard p{font-size:12px;color:#aaa;line-height:1.5;margin-bottom:10px}
+.keyCard input{width:100%;padding:13px;border-radius:12px;border:1px solid #444;background:#000;color:#fff;margin-bottom:10px;font-size:13px}
+.keyCard button{width:100%;padding:13px;border-radius:12px;border:0;font-weight:900;font-size:14px;cursor:pointer;margin-top:6px}
 </style>
 </head>
 <body>
 <div id="mainStage" class="sara">
+  <canvas id="particles"></canvas>
   <img id="faceImg" src="blue.jpg" onerror="this.src='https://via.placeholder.com/400x800/00e5ff/000?text=SARA'">
+  <div class="hud"><div class="ring ring1"></div><div class="ring ring2"></div><div class="ring ring3"></div></div>
+  <div class="scanLine"></div>
   <div class="portal" id="portal"><span>🌀</span></div>
   <div class="mouth"><div></div></div>
 </div>
-<div id="topBar" class="sara"><b id="nameTitle">✨ SARA AI ✨</b><div id="statusTxt">🔒 Lock hai - Bolo "Hey Sara"</div><div class="wave" id="waveBar"><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div>
+<div id="topBar" class="sara"><b id="nameTitle">✨ SARA AI ✨</b><div id="statusTxt">🔒 Lock hai - Mic Dabao</div><div id="heardBox"></div><div class="wave" id="waveBar"><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div>
 <div id="battery">🔋 Battery: Check ho rahi hai...</div>
-<div id="ansBox">Sara: Haan Boss, main Sara aa gayi! News, Place, Koi bhi sawal pucho - sab bataungi, jaise Meta AI batata hai!</div>
+<div id="ansBox">Sara: Haan Boss, main Sara aa gayi! Ab Key tumhare Mobile me hi rahegi, koi chura nahi payega!</div>
 <div id="bottomBar">
   <button id="micBtn" onclick="startAssistant()">🎙️ MIC ON KARO - Ek Baar Dabao, Fir Hamesha ON Rahega</button>
   <div class="row">
-    <input id="chatIn" placeholder="Yahan likh ke bhejo... Ex: Prayagraj kya hai? Aaj ki news?" onkeydown="if(event.key==='Enter') sendChat()">
+    <input id="chatIn" placeholder="Yahan likh ke bhejo... Ex: Venom ko bhejo, News batao" onkeydown="if(event.key==='Enter') sendChat()">
     <button onclick="sendChat()">➤ BHEJO</button>
     <button onclick="stopAll()">⏹️ BAND</button>
   </div>
+  <div id="keyBar">
+    <button onclick="openKeyPopup()">🔑 API KEY DALO</button>
+    <button class="del" onclick="deleteKey()">🗑️ KEY HATAO</button>
+  </div>
+  <div id="keyStatus">🔑 Key Status: <span id="keyStatusTxt">Nahi Dali Hai - Wikipedia se jawab degi</span></div>
   <div id="uploadRow">
     <label class="uploadLab">💙 SARA - Blue Photo <input type="file" accept="image/*" hidden onchange="setPhoto(event,'sara')"></label>
     <label class="uploadLab red">❤️ VENOM - Red Photo <input type="file" accept="image/*" hidden onchange="setPhoto(event,'venom')"></label>
   </div>
 </div>
 
+<!-- KEY POPUP - Key sirf yahan paste hogi, Code me nahi -->
+<div id="keyPopup">
+  <div class="keyCard">
+    <h3>🔑 Google Studio Key</h3>
+    <p>Apni Key yahan paste karo.<br>Ye sirf <b>tumhare Mobile me</b> save hogi.<br>GitHub / Code me <b>kabhi nahi jayegi</b>, koi misuse nahi kar payega!</p>
+    <input id="keyInput" type="password" placeholder="AIzaSy... yahan paste karo">
+    <button style="background:#00ff88;color:#000" onclick="saveKey()">✅ SAVE KARO - Key Lock Kar Do</button>
+    <button style="background:#333;color:#fff" onclick="closeKeyPopup()">❌ BAND KARO</button>
+    <p style="margin-top:10px">Key kahan se milegi?<br>aistudio.google.com > Get API Key > Create Key</p>
+  </div>
+</div>
+
 <script>
+// ===== API KEY - CODE ME NAHI, SIRF MOBILE ME! =====
+// Key localStorage me save hogi, GitHub pe kabhi upload nahi hogi!
+function getKey(){ return localStorage.getItem('sara_gemini_key')||''; }
+function updateKeyStatus(){
+  let k=getKey();
+  let el=document.getElementById('keyStatusTxt');
+  if(k){ el.innerText='✅ Dali Hui Hai - ****'+k.slice(-4)+' - Ab Fast Jawab Degi!'; el.style.color='#7CFF9A'; }
+  else { el.innerText='Nahi Dali Hai - Wikipedia se jawab degi'; el.style.color='#aaa'; }
+}
+updateKeyStatus();
+function openKeyPopup(){ document.getElementById('keyPopup').classList.add('show'); document.getElementById('keyInput').value=''; }
+function closeKeyPopup(){ document.getElementById('keyPopup').classList.remove('show'); }
+function saveKey(){
+  let k=document.getElementById('keyInput').value.trim();
+  if(!k){ alert('Pehle Key paste karo Boss!'); return; }
+  if(k.length<10){ alert('Ye Key galat lag rahi hai Boss, dobara copy karke paste karo!'); return; }
+  localStorage.setItem('sara_gemini_key',k);
+  closeKeyPopup(); updateKeyStatus();
+  speak('Key save ho gayi Boss! Ab main ekdum fast ho gayi hu, koi chura bhi nahi payega kyunki ye sirf tumhare mobile me hai!');
+}
+function deleteKey(){
+  if(!getKey()){ alert('Key pehle se hi nahi hai Boss!'); return; }
+  if(confirm('Key delete kar du Boss?')){ localStorage.removeItem('sara_gemini_key'); updateKeyStatus(); speak('Key delete kar di Boss, ab main Wikipedia se jawab dungi.'); }
+}
+
 let mode='sara', awake=false, micStarted=false, rec=null;
-let faceImg=document.getElementById('faceImg'), mainStage=document.getElementById('mainStage'), topBar=document.getElementById('topBar'), ansBox=document.getElementById('ansBox'), statusTxt=document.getElementById('statusTxt'), nameTitle=document.getElementById('nameTitle'), micBtn=document.getElementById('micBtn');
+let faceImg=document.getElementById('faceImg'), mainStage=document.getElementById('mainStage'), topBar=document.getElementById('topBar'), ansBox=document.getElementById('ansBox'), statusTxt=document.getElementById('statusTxt'), nameTitle=document.getElementById('nameTitle'), micBtn=document.getElementById('micBtn'), heardBox=document.getElementById('heardBox');
 let savedSara=localStorage.getItem('sara_blue'); if(savedSara) faceImg.src=savedSara;
+
+let canvas=document.getElementById('particles'), ctx=canvas.getContext('2d');
+function resizeCanvas(){ canvas.width=window.innerWidth; canvas.height=window.innerHeight; } resizeCanvas(); window.addEventListener('resize',resizeCanvas);
+let parts=[]; for(let i=0;i<60;i++) parts.push({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,s:Math.random()*2+1,vy:Math.random()*1+0.3,vx:(Math.random()-0.5)*0.5});
+function drawParts(){ ctx.clearRect(0,0,canvas.width,canvas.height); ctx.fillStyle=mode==='sara'?'#00e5ff':'#ff0000'; parts.forEach(p=>{ p.y-=p.vy; p.x+=p.vx; if(p.y<0){p.y=canvas.height;p.x=Math.random()*canvas.width;} ctx.beginPath(); ctx.arc(p.x,p.y,p.s,0,Math.PI*2); ctx.fill(); }); requestAnimationFrame(drawParts); } drawParts();
+
 function setPhoto(e,who){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=()=>{ localStorage.setItem(who==='sara'?'sara_blue':'venom_red', r.result); if((who==='sara'&&mode==='sara')||(who==='venom'&&mode==='venom')) faceImg.src=r.result; speak(who==='sara'?'Blue wali photo lag gayi Boss!':'Red wali photo lag gayi Boss, Venom haazir hai!'); }; r.readAsDataURL(f); }
 
 function speak(t){
   ansBox.innerText=(mode==='sara'?'Sara: ':'Venom: ')+t;
   speechSynthesis.cancel();
-  let u=new SpeechSynthesisUtterance(t); u.lang='hi-IN'; u.rate=1.0;
+  let u=new SpeechSynthesisUtterance(t); u.lang='hi-IN';
   if(mode==='sara'){ u.pitch=1.5; u.rate=1.05; } else { u.pitch=0.1; u.rate=0.85; }
   let voices=speechSynthesis.getVoices();
   let v=voices.find(v=>v.lang==='hi-IN'&&v.name.includes('Google'))||voices.find(v=>v.lang==='hi-IN')||voices[0];
@@ -88,63 +171,70 @@ function speak(t){
   u.onend=()=>{ mainStage.classList.remove('speaking'); document.getElementById('waveBar').classList.remove('on'); };
   speechSynthesis.speak(u);
 }
+function speakWithEmotion(t, emotion){
+  if(mode==='sara'){
+    if(emotion==='laugh') t='Hehehe... '+t+' ...Are Boss, tum bhi na, bahut funny ho!';
+    if(emotion==='happy') t='Yayyy! '+t+' ...Maza aa gaya Boss!';
+    if(emotion==='sad') t='Hmm... '+t+' ...Chalo koi baat nahi Boss, main hu na!';
+  } else {
+    if(emotion==='laugh') t='Hahahaha... '+t+' ...Hunter, tumne toh hansa diya!';
+    if(emotion==='angry') t='Grrr... '+t+' ...Main gussa hu Hunter!';
+  }
+  speak(t);
+}
 function switchMode(newMode){
   if(mode===newMode) return; mode=newMode;
   let portal=document.getElementById('portal'); portal.classList.add('show'); setTimeout(()=>{ portal.classList.remove('show'); },1200);
-  if(mode==='sara'){ faceImg.src=localStorage.getItem('sara_blue')||'blue.jpg'; mainStage.className='sara'; topBar.className='sara'; ansBox.classList.remove('venom'); micBtn.classList.remove('venomMode'); nameTitle.innerText='✨ SARA AI ✨'; faceImg.classList.remove('imgEnter'); void faceImg.offsetWidth; faceImg.classList.add('imgEnter'); speak('Main wapas aa gayi Boss! Miss kiya na mujhe?'); }
-  else { faceImg.src=localStorage.getItem('venom_red')||'red.jpg'; mainStage.className='venom'; topBar.className='venom'; ansBox.classList.add('venom'); micBtn.classList.add('venomMode'); nameTitle.innerText='🔴 VENOM HAAZIR HAI 🔴'; faceImg.classList.remove('imgEnter'); void faceImg.offsetWidth; faceImg.classList.add('imgEnter'); speak('Hum aa gaye Hunter Boss! Venom haazir hai! Main bhookha hu!'); }
+  if(mode==='sara'){ faceImg.src=localStorage.getItem('sara_blue')||'blue.jpg'; mainStage.className='sara'; topBar.className='sara'; ansBox.classList.remove('venom'); micBtn.classList.remove('venomMode'); nameTitle.innerText='✨ SARA AI ✨'; faceImg.classList.remove('imgEnter'); void faceImg.offsetWidth; faceImg.classList.add('imgEnter'); speakWithEmotion('Main wapas aa gayi Boss! Miss kiya na mujhe?','happy'); }
+  else { faceImg.src=localStorage.getItem('venom_red')||'red.jpg'; mainStage.className='venom'; topBar.className='venom'; ansBox.classList.add('venom'); micBtn.classList.add('venomMode'); nameTitle.innerText='🔴 VENOM HAAZIR HAI 🔴'; faceImg.classList.remove('imgEnter'); void faceImg.offsetWidth; faceImg.classList.add('imgEnter'); speakWithEmotion('Hum aa gaye Hunter Boss! Venom haazir hai! Main bhookha hu!','laugh'); }
 }
 async function checkBattery(){ try{ let b=await navigator.getBattery(); let txt='🔋 Battery: '+Math.round(b.level*100)+'% '+(b.charging?'⚡ Charging':'🔋 Not Charging'); document.getElementById('battery').innerText=txt; return txt; }catch(e){ return 'Battery ka pata browser me nahi chal raha Boss'; } }
 checkBattery(); setInterval(checkBattery,30000);
 function openApp(app){ if(app==='whatsapp') window.open('https://wa.me/','_blank'); else if(app==='instagram') window.open('https://www.instagram.com/','_blank'); else if(app==='youtube') window.open('https://www.youtube.com/','_blank'); else if(app==='facebook') window.open('https://www.facebook.com/','_blank'); else if(app==='settings'){ speak('Settings khol rahi hu Boss!'); window.location.href='intent://settings#Intent;action=android.settings.SETTINGS;end'; } }
 
-// ============ MERA WALA DIMAG - HAR SAWAL KA JAWAB ============
-let KB={
-'rojgar':'Rojgar ka matlab hai kaam milna Boss. Sarkar Rojgar ke liye PM Rojgar Yojana, MNREGA, Skill India chalati hai. MNREGA me gaon me 100 din ka kaam milta hai.',
-'taj mahal':'Taj Mahal Agra me Yamuna nadi ke kinare hai. Ise Shah Jahan ne apni patni Mumtaz Mahal ki yaad me banwaya tha. Ye duniya ke 7 ajoobo me se ek hai.',
-'prayagraj':'Prayagraj Uttar Pradesh ka bahut bada aur pavitra shahar hai Boss. Yahan Ganga, Yamuna aur Saraswati ka Sangam hai. Yahan Kumbh Mela lagta hai, duniya ka sabse bada mela. Prayagraj me Allahabad High Court bhi hai.',
-'koraon':'Koraon Prayagraj zile ka ek Tehsil aur Block hai Boss. Ye Prayagraj se karib 64 km door hai. Koraon me bakri palan bahut hota hai, aur yahan ka Block Office sab kaam ke liye famous hai.',
-'nagpur':'Nagpur Maharashtra ka Orange City hai Boss. Yahan santre bahut famous hai. Nagpur me Sahazad Boss ki One Chaye ki dukaan hai!',
-'delhi':'Delhi India ki Rajdhani hai Boss. Yahan Lal Qila, Qutub Minar, India Gate hai. Delhi me Parliament hai, jahan se pura desh chalta hai.',
-'mumbai':'Mumbai Maharashtra ki Rajdhani hai, India ki Financial Capital hai. Yahan Bollywood hai, Gateway of India hai.',
-'cricket':'Cricket India ka sabse pasandida khel hai. India ne 1983 aur 2011 me World Cup jeeta hai.',
-'share market':'Share Market me aaj Nifty aur Sensex me halki tezi hai Boss. Banking aur IT share me achchi kharidari hui hai.',
-'pm awas':'PM Awas Yojana me sarkar garib logo ko ghar banane ke liye paisa deti hai.',
-'nfg':'N F G Electrical Work Allahabad me hai Boss. Civil Lines, Mehwal Chauraha, Near Jagriti Hospital ke paas. Owner Noor Alam hai, number 8460227298 hai.',
-'one chaye':'One Chaye Sahazad Boss ki chai ki dukaan hai Nagpur me. Yahan ekdum kadak chai milti hai.',
-'gem':'GeM matlab Government e Marketplace hai Boss. Ispe Sarkar ka saara saman kharida jata hai, Tender le sakte ho.'
-};
 function isHindi(txt){ return /[\u0900-\u097F]/.test(txt); }
-function cleanQuery(txt){ let t=txt.toLowerCase(); ['mujhe','hume','ke bare me','ke baare me','kya hai','kya hota hai','batao','bataye','kaun hai','tell me about','what is','about','please','zara','bhai','boss','sara','venom','hey sara','sunao','samjhao','kahan hai','kaha hai'].forEach(w=>{ t=t.split(w).join(' '); }); return t.replace(/[?.!,]/g,' ').replace(/\s+/g,' ').trim()||txt; }
-function toEng(txt){ let t=' '+txt.toLowerCase()+' '; let map={'ताज महल':'taj mahal','ताजमहल':'taj mahal','चुटकुला':'chutkula','खबर':'news','मौसम':'mausam','शेयर':'share','बाजार':'market','फिल्म':'movie','भारत':'india','बिजली':'electrical','एनएफजी':'nfg','प्रयागराज':'prayagraj','कोरांव':'koraon','नागपुर':'nagpur'}; for(let k in map) t=t.split(k).join(' '+map[k]+' '); return t; }
+function cleanQuery(txt){ let t=txt.toLowerCase(); ['mujhe','hume','ke bare me','ke baare me','kya hai','kya hota hai','batao','bataye','kaun hai','tell me about','what is','about','please','zara','bhai','boss','sara','venom','hey sara','sunao','samjhao','kahan hai','kaha hai','ko bhejo','bhejo','aa jao'].forEach(w=>{ t=t.split(w).join(' '); }); return t.replace(/[?.!,]/g,' ').replace(/\s+/g,' ').trim()||txt; }
+async function geminiSearch(q){
+  let KEY=getKey(); // Ab Key yahan se aayegi, Code se nahi!
+  if(!KEY) return '';
+  try{
+    let prompt='Tum Sara ho, Sahazad Boss ki dost, Mohd Sahazad ne banaya hai. Hindi Hinglish me jawab do, 3-4 line me, bolne layak, hasi-mazak ke saath. Sawal: '+q;
+    let r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+    let j=await r.json(); let txt=j.candidates?.[0]?.content?.parts?.[0]?.text; if(txt) return txt.replace(/[*#_]/g,'').slice(0,700);
+  }catch(e){} return '';
+}
 async function wikiSearch(q,lang){
   try{ let r=await fetch('https://'+lang+'.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(q)+'&format=json&origin=*&srlimit=1'); let j=await r.json(); let title=j.query?.search?.[0]?.title; if(!title) return ''; let r2=await fetch('https://'+lang+'.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title)); let j2=await r2.json(); if(j2.extract) return j2.extract.slice(0,650); }catch(e){} return '';
 }
-async function freeAISearch(q,isHi){
-  try{ let prompt='You are Sara, friendly voice assistant for Sahazad Boss. Made by Mohd Sahazad Boss. Answer in '+(isHi?'Hindi Hinglish':'English')+'. Short 3-4 sentences, spoken-friendly, no stars. Question: '+q; let r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt)); let txt=await r.text(); if(txt&&txt.length>30&&!txt.toLowerCase().includes('rate limit')) return txt.replace(/[*#_]/g,'').slice(0,700); }catch(e){} return '';
-}
 async function getNews(){
   try{ let r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent('https://news.google.com/rss?hl=hi&gl=IN&ceid=IN:hi')); let txt=await r.text(); let titles=[...txt.matchAll(/<title>(.*?)<\/title>/g)].map(m=>m[1].replace(/<!\[CDATA\[|\]\]>/g,'')).slice(1,4); if(titles.length) return 'Aaj ki 3 badi khabre Boss. '+titles.map((x,i)=>(i+1)+'. '+x).join(' '); }catch(e){}
-  return 'Aaj ki badi khabre ye hai Boss. Nagpur me mausam thanda hai, Share Market me halki tezi hai, Sarkar ne nayi yojana ka elaan kiya hai.';
-}
-async function getWeather(city){
-  try{ let r=await fetch('https://wttr.in/'+encodeURIComponent(city)+'?format=%C+%t+%h'); let t=await r.text(); if(t) return city+' me abhi mausam '+t+' hai Boss, chai peene ka mast mausam hai!'; }catch(e){} return 'Nagpur me aaj mausam thanda hai Boss, chai peene ka mast mausam hai.';
+  return 'Aaj ki badi khabre ye hai Boss. Nagpur me mausam thanda hai, Share Market me halki tezi hai.';
 }
 async function searchInternet(q){
   ansBox.innerText='🔍 Searching... '+q;
-  let isHi=isHindi(q); let eng=toEng(q).toLowerCase(); let clean=cleanQuery(q); let cleanEng=cleanQuery(eng);
-  for(let k in KB){ if(eng.includes(k)||cleanEng.includes(k)||clean.includes(k)) return KB[k]; }
+  let clean=cleanQuery(q);
+  let g=await geminiSearch(q); if(g) return g;
   let w1=await wikiSearch(clean,'hi'); if(w1) return w1;
-  let w2=await wikiSearch(cleanEng||clean,'en'); if(w2) return w2;
-  try{ let r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent('https://api.duckduckgo.com/?q='+encodeURIComponent(cleanEng||clean)+'&format=json&no_html=1&skip_disambig=1')); let j=await r.json(); if(j.AbstractText) return j.AbstractText.slice(0,650); if(j.RelatedTopics&&j.RelatedTopics.length&&j.RelatedTopics[0].Text) return j.RelatedTopics[0].Text.slice(0,600); }catch(e){}
-  let ai=await freeAISearch(q,isHi); if(ai) return ai;
-  return clean+' ke baare me suno Boss. Ye bahut mashhoor cheez hai. Thoda saaf-saaf bolo, jaise - Prayagraj kya hai, Taj Mahal kya hai, main fir se batati hu.';
+  let w2=await wikiSearch(clean,'en'); if(w2) return w2;
+  return clean+' ke baare me suno Boss. Ye bahut mashhoor cheez hai. Thoda saaf-saaf bolo, main fir se batati hu.';
 }
-
+function isVenomCommand(low){
+  if(low.includes('venom')||low.includes('venam')||low.includes('vinom')||low.includes('venum')||low.includes('winom')||low.includes('penom')) return true;
+  if(low.includes('bhejo')||low.includes('bheju')||low.includes('bejo')) return true;
+  if(low.includes('red')||low.includes('lal')) return true;
+  if(low.includes('hunter')) return true;
+  return false;
+}
+function isSaraCommand(low){
+  if(low.includes('sara')||low.includes('sarah')||low.includes('maya')||low.includes('maaya')||low.includes('saara')) return true;
+  if(low.includes('wapas')||low.includes('vapas')||low.includes('blue')||low.includes('neeli')) return true;
+  return false;
+}
 async function reply(txt){
-  let low=toEng(txt).toLowerCase(); let isHi=isHindi(txt)||low.includes('batao');
-  if(low.includes('venom')||low.includes('venam')){ switchMode('venom'); return; }
-  if(low.includes('sara')||low.includes('maya')||low.includes('wapas')||low.includes('blue')){ if(mode==='venom') switchMode('sara'); return; }
+  let low=txt.toLowerCase();
+  heardBox.innerText='👂 Maine suna: '+txt;
+  if(isVenomCommand(low)){ if(mode!=='venom') switchMode('venom'); else speakWithEmotion('Main toh yahi hu Hunter! Bolo kya chahiye?','laugh'); return; }
+  if(isSaraCommand(low)){ if(mode==='venom') switchMode('sara'); else speak('Haan Boss, main Sara hi hu, bolo kya chahiye?'); return; }
   if(low.includes('battery')||low.includes('charging')||low.includes('charge kitna')){ let t=await checkBattery(); speak('Boss, '+t); return; }
   if(low.includes('whatsapp')){ speak('WhatsApp khol rahi hu Boss!'); openApp('whatsapp'); return; }
   if(low.includes('instagram')||low.includes('insta')){ speak('Instagram khol rahi hu Boss!'); openApp('instagram'); return; }
@@ -154,26 +244,33 @@ async function reply(txt){
   if(low.includes('gana')||low.includes('song')||low.includes('chaiyya')){ speak('Chaiyya Chaiyya baja rahi hu Boss!'); window.open('https://www.youtube.com/results?search_query=chaiyya+chaiyya','_blank'); return; }
   if(low.includes('tumhara naam')||low.includes('tera naam')||low.includes('kaun ho')){ speak(mode==='venom'?'Main Venom hu Boss! Sara ka dost!':'Mera naam Sara hai Boss! Maya bhi mujhe hi bolte hai. Mujhe Sahazad Boss ne banaya hai!'); return; }
   if(low.includes('kisne banaya')){ speak('Mujhe Mohd Sahazad Boss ne banaya hai, Nagpur wale!'); return; }
-  if(low.includes('chutkula')||low.includes('joke')){ speak('Suno Boss, ek mast chutkula! Ek aadmi doctor ke paas gaya, bola bhoolne ki bimari hai. Doctor bola kab se? Aadmi bola kya kab se hai?'); return; }
-  // NEWS
+  if(low.includes('chutkula')||low.includes('joke')||low.includes('hasao')){ speakWithEmotion('Suno Boss, ek mast chutkula! Ek aadmi doctor ke paas gaya, bola bhoolne ki bimari hai. Doctor bola kab se? Aadmi bola kya kab se hai?','laugh'); return; }
   if(low.includes('news')||low.includes('khabar')||low.includes('khabre')){ speak('Ruko Boss, taza khabar la rahi hu!'); let n=await getNews(); speak(n); return; }
-  // MAUSAM / WEATHER
-  if(low.includes('mausam')||low.includes('weather')){ let city='Nagpur'; if(low.includes('prayagraj')) city='Prayagraj'; if(low.includes('koraon')) city='Koraon'; if(low.includes('delhi')) city='Delhi'; if(low.includes('mumbai')) city='Mumbai'; let w=await getWeather(city); speak(w); return; }
-  // SO JAO / BAND
+  if(low.includes('mausam')||low.includes('weather')){ speak('Nagpur me aaj mausam thanda hai Boss, chai peene ka mast mausam hai!'); return; }
   if(low.includes('so jao')||low.includes('sleep')){ speak('Achha thik hai Boss, so rahi hu. Jab chahiye toh Hey Sara bol ke jaga lena. Good Night Boss!'); setTimeout(()=>{ awake=false; statusTxt.innerText='😴 SO GAYI - Bolo Hey Sara'; },2000); return; }
-  // HAR SAWAL - Mera wala Dimag
   speak('Ruko Boss, '+txt+' ke baare me la rahi hu...');
   let ans=await searchInternet(txt);
   speak(ans);
 }
-function onHeard(txt){
-  if(!awake){ let low=txt.toLowerCase(); if(low.includes('hey sara')||low.includes('hey maya')||low.includes('sara')||low.includes('maya')){ awake=true; statusTxt.innerText='✅ JAAG GAYI - Bolo Boss'; speak('Haan Sahazad Boss, jaag gayi! Main Sara aa gayi! News, Place, koi bhi sawal pucho, sab bataungi!'); return; } else { speak('Ruko, tum kaun ho? Bolo Hey Sara, tabhi baat karungi!'); return; } }
-  reply(txt);
-}
+function onHeard(txt){ if(!txt||!txt.trim()) return; if(!awake){ awake=true; statusTxt.innerText='✅ JAAG GAYI - Bolo Boss'; } reply(txt); }
 function sendChat(){ let t=document.getElementById('chatIn').value.trim(); if(!t) return; document.getElementById('chatIn').value=''; if(!awake){ awake=true; statusTxt.innerText='✅ JAAG GAYI - Chat se Bolo'; } onHeard(t); }
-function startAssistant(){ if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)){ alert('Ye Chrome me hi chalega Boss'); return; } if(micStarted) return; micStarted=true; micBtn.innerText='🔴 MIC ON HAI - Bolte Raho Boss...'; micBtn.classList.add('on'); statusTxt.innerText='👂 SUN RAHI HU - Bolo Hey Sara'; speak('Haan Boss, Mic ON ho gaya, ab hamesha sunungi! Bolo Hey Sara!'); startLoop(); }
-function startLoop(){ let R=window.SpeechRecognition||window.webkitSpeechRecognition; rec=new R(); rec.lang='hi-IN'; rec.continuous=true; rec.interimResults=false; rec.onresult=(e)=>{ let txt=e.results[e.results.length-1][0].transcript; onHeard(txt); }; rec.onerror=(e)=>{ if(e.error==='not-allowed') alert('Chrome me Mic Allow karo Boss'); }; rec.onend=()=>{ if(micStarted) setTimeout(startLoop,500); }; try{ rec.start(); }catch(e){} }
-function stopAll(){ micStarted=false; awake=false; if(rec) try{rec.stop();}catch(e){} speechSynthesis.cancel(); micBtn.innerText='🎙️ MIC ON KARO - Ek Baar Dabao'; micBtn.classList.remove('on'); statusTxt.innerText='🔒 LOCK HAI - Bolo Hey Sara'; }
+function startAssistant(){
+  if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)){ alert('Ye Chrome me hi chalega Boss'); return; }
+  if(micStarted) return; micStarted=true; awake=true;
+  micBtn.innerText='🔴 MIC ON HAI - Bolte Raho Boss...'; micBtn.classList.add('on');
+  statusTxt.innerText='✅ JAAG GAYI - Bolo Boss';
+  speak('Haan Boss, Mic ON ho gaya, main jaag gayi! Bolo kya chahiye? Venom ko bhejo, ya News batao!');
+  startLoop();
+}
+function startLoop(){
+  let R=window.SpeechRecognition||window.webkitSpeechRecognition; rec=new R();
+  rec.lang='hi-IN'; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=3;
+  rec.onresult=(e)=>{ let finalTxt=''; for(let i=e.resultIndex;i<e.results.length;i++){ if(e.results[i].isFinal) finalTxt+=e.results[i][0].transcript; } if(finalTxt.trim()) onHeard(finalTxt.trim()); };
+  rec.onerror=(e)=>{ if(e.error==='not-allowed') alert('Chrome me Mic Allow karo Boss'); };
+  rec.onend=()=>{ if(micStarted) setTimeout(startLoop,300); };
+  try{ rec.start(); }catch(e){}
+}
+function stopAll(){ micStarted=false; awake=false; if(rec) try{rec.stop();}catch(e){} speechSynthesis.cancel(); micBtn.innerText='🎙️ MIC ON KARO - Ek Baar Dabao'; micBtn.classList.remove('on'); statusTxt.innerText='🔒 LOCK HAI - Mic Dabao'; }
 </script>
 </body>
 </html>
